@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_102638) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_043040) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -42,13 +42,41 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_102638) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "booking_items", force: :cascade do |t|
+    t.bigint "booking_id", null: false
+    t.bigint "ticket_tier_id", null: false
+    t.string "tier_name", null: false
+    t.integer "quantity", null: false
+    t.integer "unit_price_cents", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id", "ticket_tier_id"], name: "index_booking_items_on_booking_id_and_ticket_tier_id", unique: true
+    t.index ["booking_id"], name: "index_booking_items_on_booking_id"
+    t.index ["ticket_tier_id"], name: "index_booking_items_on_ticket_tier_id"
+    t.check_constraint "quantity > 0", name: "booking_items_quantity_positive"
+    t.check_constraint "unit_price_cents >= 0", name: "booking_items_price_nonnegative"
+  end
+
   create_table "bookings", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.bigint "event_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "status", default: "confirmed", null: false
+    t.bigint "total_cents", default: 0, null: false
+    t.string "currency", default: "usd", null: false
+    t.datetime "expires_at"
+    t.datetime "confirmed_at"
+    t.string "stripe_checkout_session_id"
+    t.string "stripe_payment_intent_id"
     t.index ["event_id"], name: "index_bookings_on_event_id"
+    t.index ["status", "expires_at"], name: "index_bookings_on_status_and_expires_at"
+    t.index ["stripe_checkout_session_id"], name: "index_bookings_on_stripe_checkout_session_id", unique: true
+    t.index ["stripe_payment_intent_id"], name: "index_bookings_on_stripe_payment_intent_id", unique: true
     t.index ["user_id"], name: "index_bookings_on_user_id"
+    t.check_constraint "status::text <> 'pending_payment'::text OR expires_at IS NOT NULL", name: "bookings_pending_requires_expiry"
+    t.check_constraint "status::text = ANY (ARRAY['pending_payment'::character varying, 'confirmed'::character varying, 'cancelled'::character varying, 'expired'::character varying]::text[])", name: "bookings_status_valid"
+    t.check_constraint "total_cents >= 0", name: "bookings_total_nonnegative"
   end
 
   create_table "events", force: :cascade do |t|
@@ -65,6 +93,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_102638) do
     t.index ["organizer_id"], name: "index_events_on_organizer_id"
     t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "events_status_valid"
     t.check_constraint "total_capacity > 0", name: "events_total_capacity_positive"
+  end
+
+  create_table "stripe_webhook_events", force: :cascade do |t|
+    t.string "stripe_event_id", null: false
+    t.string "event_type", null: false
+    t.datetime "processed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["stripe_event_id"], name: "index_stripe_webhook_events_on_stripe_event_id", unique: true
   end
 
   create_table "ticket_tiers", force: :cascade do |t|
@@ -106,6 +143,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_102638) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "booking_items", "bookings"
+  add_foreign_key "booking_items", "ticket_tiers"
   add_foreign_key "bookings", "events"
   add_foreign_key "bookings", "users"
   add_foreign_key "events", "users", column: "organizer_id"
