@@ -2,7 +2,7 @@ require "rails_helper"
 
 RSpec.describe "Ticket tier pricing", type: :request do
   let(:organizer) { FactoryBot.create(:user, :organizer) }
-  let(:event) { FactoryBot.create(:event, organizer: organizer) }
+  let(:event) do FactoryBot.create(:event, organizer: organizer, status: :draft) end
 
   def log_in(user)
     post login_path, params: {
