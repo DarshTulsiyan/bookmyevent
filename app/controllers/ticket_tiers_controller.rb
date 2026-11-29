@@ -3,6 +3,9 @@ class TicketTiersController < ApplicationController
   before_action :set_event
   before_action :set_ticket_tier, only: %i[update destroy]
 
+  around_action :require_editable_event,
+              only: %i[create update destroy]
+
   def create
     @ticket_tier = @event.ticket_tiers.build(ticket_tier_params)
 
@@ -37,6 +40,19 @@ class TicketTiersController < ApplicationController
 
   private
 
+  def require_editable_event
+    @event.with_lock do
+      unless @event.ticket_tiers_editable?
+        redirect_to edit_event_path(@event),
+                    alert: "Withdraw the event to draft before changing ticket tiers.",
+                    status: :see_other
+        next
+      end
+
+      yield
+    end
+  end
+
   def set_event
     @event = Event.where(organizer_id: current_user.id)
                   .find(params[:event_id])
@@ -52,7 +68,7 @@ class TicketTiersController < ApplicationController
   end
 
   def ticket_tier_params
-    params.require(:ticket_tier).permit(:name, :capacity)
+    params.require(:ticket_tier).permit(:name, :capacity, :price)
   end
 
   # Turbo (JS) requests get the tier panel updated in place; plain HTML

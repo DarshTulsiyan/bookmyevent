@@ -18,7 +18,8 @@ class Booking < ApplicationRecord
     raise InvalidRequest, "Event not found" unless event&.persisted?
 
     transaction(requires_new: true) do
-      raise Unavailable, "Event not open" unless event.reload.approved?
+      event.lock!
+    raise Unavailable, "Event not open" unless event.approved?
 
       tiers = event.ticket_tiers.where(id: requested.keys).order(:id).lock.to_a
       unless tiers.size == requested.size
