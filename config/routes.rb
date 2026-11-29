@@ -39,6 +39,7 @@ Rails.application.routes.draw do
     patch "tiers/:tier_id", to: "ticket_tiers#update", as: :tier
     delete "tiers/:tier_id", to: "ticket_tiers#destroy"
     member do
+      patch :withdraw_for_editing
       patch :approve
       patch :reject
       patch :submit_for_review

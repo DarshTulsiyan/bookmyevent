@@ -1,9 +1,13 @@
 class EventsController < ApplicationController
   VIEWABLE_DOCUMENT_TYPES = %w[application/pdf image/jpeg image/png].freeze
 
-  before_action :organizer_only, only: %i[new create edit update submit_for_review]
+  before_action :organizer_only,
+              only: %i[new create edit update submit_for_review withdraw_for_editing]
+
   before_action :admin_only, only: %i[approve reject]
-  before_action :own_event_only, only: %i[edit update submit_for_review]
+
+  before_action :own_event_only,
+                only: %i[edit update submit_for_review withdraw_for_editing]
 
   def index
     @events = Event.publicly_visible.includes(:ticket_tiers)
@@ -154,6 +158,18 @@ class EventsController < ApplicationController
     end
   rescue ActiveStorage::FileNotFoundError
     head :not_found
+  end
+
+  def withdraw_for_editing
+    if @event.withdraw_for_editing
+      redirect_to edit_event_path(@event),
+                  notice: "Event returned to draft. Make your changes and submit it for review again.",
+                  status: :see_other
+    else
+      redirect_to edit_event_path(@event),
+                  alert: @event.errors.full_messages.to_sentence,
+                  status: :see_other
+    end
   end
 
   private
