@@ -22,7 +22,7 @@ class Booking < ApplicationRecord
               greater_than_or_equal_to: 0
             }
 
-  validates :currency, inclusion: { in: ["usd"] }
+  validates :currency, inclusion: { in: [ "usd" ] }
 
   validates :expires_at, presence: true, if: :pending_payment?
 

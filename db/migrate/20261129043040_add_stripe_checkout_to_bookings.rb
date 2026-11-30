@@ -15,7 +15,7 @@ class AddStripeCheckoutToBookings < ActiveRecord::Migration[8.1]
     add_column :bookings, :stripe_checkout_session_id, :string
     add_column :bookings, :stripe_payment_intent_id, :string
 
-    add_index :bookings, [:status, :expires_at]
+    add_index :bookings, [ :status, :expires_at ]
 
     add_index :bookings, :stripe_checkout_session_id,
               unique: true
@@ -47,7 +47,7 @@ class AddStripeCheckoutToBookings < ActiveRecord::Migration[8.1]
     end
 
     add_index :booking_items,
-              [:booking_id, :ticket_tier_id],
+              [ :booking_id, :ticket_tier_id ],
               unique: true
 
     add_check_constraint :booking_items,

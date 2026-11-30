@@ -138,7 +138,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_043040) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index "lower((email)::text)", name: "index_users_on_lower_email", unique: true
-    t.check_constraint "role = ANY (ARRAY[0, 1, 2])", name: "users_role_valid"
+    t.check_constraint "role = ANY (ARRAY[0, 1, 2, 3])", name: "users_role_valid"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
