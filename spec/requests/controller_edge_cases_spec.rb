@@ -20,10 +20,12 @@ RSpec.describe "Controller edge cases", type: :request do
 
   it "returns a retry message when a booking fails validation" do
     event = FactoryBot.create(:event, status: :approved)
+    tier = FactoryBot.create(:ticket_tier, event: event)
     log_in(FactoryBot.create(:user))
-    allow(Booking).to receive(:place!).and_raise(ActiveRecord::RecordInvalid.new(Booking.new))
+    allow(Booking).to receive(:reserve!).and_raise(ActiveRecord::RecordInvalid.new(Booking.new))
 
-    post bookings_path, params: { event_id: event.id, tickets_by_tier: { "1" => "1" } }
+    post bookings_path,
+         params: { event_id: event.id, tickets_by_tier: { tier.id.to_s => "1" } }
 
     expect(response).to redirect_to(event_path(event))
     expect(flash[:alert]).to include("Booking could not be completed")
@@ -33,7 +35,7 @@ RSpec.describe "Controller edge cases", type: :request do
     event = FactoryBot.create(:event, status: :approved)
     tier = FactoryBot.create(:ticket_tier, event: event)
     log_in(FactoryBot.create(:user))
-    allow(Booking).to receive(:place!).and_raise(Booking::Unavailable, "Sold Out")
+    allow(Booking).to receive(:reserve!).and_raise(Booking::Unavailable, "Sold Out")
 
     post tickets_path, params: { ticket_tier_id: tier.id }
 
@@ -45,7 +47,7 @@ RSpec.describe "Controller edge cases", type: :request do
     event = FactoryBot.create(:event, status: :approved)
     tier = FactoryBot.create(:ticket_tier, event: event)
     log_in(FactoryBot.create(:user))
-    allow(Booking).to receive(:place!).and_raise(ActiveRecord::RecordInvalid.new(Booking.new))
+    allow(Booking).to receive(:reserve!).and_raise(ActiveRecord::RecordInvalid.new(Booking.new))
 
     post tickets_path, params: { ticket_tier_id: tier.id }
 
@@ -86,7 +88,7 @@ RSpec.describe "Controller edge cases", type: :request do
   end
 
   it "updates and deletes tiers using Turbo Stream responses" do
-    event = FactoryBot.create(:event)
+    event = FactoryBot.create(:event, status: :draft)
     tier = FactoryBot.create(:ticket_tier, event: event)
     log_in(event.organizer)
     headers = { "Accept" => "text/vnd.turbo-stream.html" }
@@ -112,7 +114,7 @@ RSpec.describe "Controller edge cases", type: :request do
   end
 
   it "renders validation errors as Turbo Stream responses" do
-    event = FactoryBot.create(:event)
+    event = FactoryBot.create(:event, status: :draft)
     log_in(event.organizer)
 
     post event_tiers_path(event),
@@ -125,7 +127,7 @@ RSpec.describe "Controller edge cases", type: :request do
   end
 
   it "shows deletion errors when a tier callback refuses deletion" do
-    event = FactoryBot.create(:event)
+    event = FactoryBot.create(:event, status: :draft)
     tier = FactoryBot.create(:ticket_tier, event: event)
     allow_any_instance_of(TicketTier).to receive(:destroy) do |record|
       record.errors.add(:base, "Deletion blocked")

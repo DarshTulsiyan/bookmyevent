@@ -1,0 +1,93 @@
+<% content_for :title, "Booking ##{@booking.id} | BookMyEvent" %>
+
+<section class="card">
+  <h1>Booking #<%= @booking.id %></h1>
+  <h2><%= @booking.event.title %></h2>
+
+  <% if @items.any? %>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Tier</th>
+            <th scope="col">Quantity</th>
+            <th scope="col">Unit price</th>
+            <th scope="col">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @items.each do |item| %>
+            <tr>
+              <td><%= item.tier_name %></td>
+              <td><%= item.quantity %></td>
+              <td>
+                <%= number_to_currency(
+                      BigDecimal(item.unit_price_cents.to_s) / 100
+                    ) %>
+              </td>
+              <td>
+                <%= number_to_currency(
+                      BigDecimal(item.subtotal_cents.to_s) / 100
+                    ) %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% end %>
+
+  <p>
+    <strong>
+      Total:
+      <%= number_to_currency(
+            BigDecimal(@booking.total_cents.to_s) / 100
+          ) %>
+      <%= @booking.currency.upcase %>
+    </strong>
+  </p>
+
+  <% if @booking.confirmed? %>
+    <p role="status">
+      Your booking is confirmed. Your tickets are ready.
+    </p>
+
+    <%= link_to "View my tickets",
+                my_tickets_path,
+                class: "btn btn--primary" %>
+  <% elsif @booking.pending_payment? %>
+    <p role="status">
+      Payment confirmation is pending.
+      If you have already paid, refresh this page shortly.
+    </p>
+
+    <p>
+      Sandbox checkout uses test card details.
+      No real money is charged.
+    </p>
+
+    <p>
+      Checkout deadline:
+      <%= l @booking.expires_at, format: :long %>
+    </p>
+
+    <%= button_to "Continue to payment",
+                  checkout_booking_path(@booking),
+                  method: :post,
+                  class: "btn btn--primary",
+                  form: { data: { turbo: false } } %>
+
+    <%= link_to "Refresh payment status",
+                booking_path(@booking),
+                class: "btn btn--soft" %>
+  <% else %>
+    <p role="status">
+      This booking is <%= @booking.status %>.
+      Its reserved seats have been released.
+    </p>
+
+    <%= link_to "Browse events",
+                events_path,
+                class: "btn btn--primary" %>
+  <% end %>
+</section>

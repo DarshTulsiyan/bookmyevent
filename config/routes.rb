@@ -11,7 +11,7 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-
+  post "/stripe/webhook", to: "stripe_webhooks#create"
   root "events#index"
 
   get "/signup", to: "users#new", as: :signup
@@ -29,7 +29,9 @@ Rails.application.routes.draw do
 
   get "/account", to: "home#account", as: :account
 
-  resources :bookings, only: :create
+  resources :bookings, only: %i[create show] do
+    post :checkout, on: :member
+  end
   resources :tickets, only: :create
   get "/my-tickets", to: "tickets#index", as: :my_tickets
 
@@ -55,6 +57,7 @@ Rails.application.routes.draw do
     patch "tiers/:tier_id", to: "ticket_tiers#update", as: :tier
     delete "tiers/:tier_id", to: "ticket_tiers#destroy"
     member do
+      patch :withdraw_for_editing
       patch :approve
       patch :reject
       patch :submit_for_review

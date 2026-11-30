@@ -1,9 +1,11 @@
 Given("an organizer owns an event with a capacity of {int}") do |capacity|
   @organizer = FactoryBot.create(:user, :organizer)
+
   @event = FactoryBot.create(
     :event,
     organizer: @organizer,
-    total_capacity: capacity
+    total_capacity: capacity,
+    status: :draft
   )
 
   visit login_path
