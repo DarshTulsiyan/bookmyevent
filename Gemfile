@@ -1,6 +1,6 @@
 source "https://rubygems.org"
 
-ruby "4.0.6"
+ruby "4.0.10"
 
 # Bundle edge Rails instead: gem "rails", github: "rails/rails", branch: "main"
 gem "rails", "~> 8.1.4"
@@ -73,3 +73,5 @@ group :development, :test do
 end
 
 gem "aws-sdk-s3", require: false
+
+gem "stripe", "~> 21.1"

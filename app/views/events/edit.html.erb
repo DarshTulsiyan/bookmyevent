@@ -15,6 +15,32 @@
 
 <%= render "events/steps" %>
 
+<% if @event.withdrawable_for_editing? %>
+  <section class="card" aria-labelledby="withdraw-heading">
+    <h2 id="withdraw-heading">Change ticket tiers or prices</h2>
+
+    <p>
+      Return this event to draft to make changes.
+      It will leave public listings and stop accepting bookings
+      until an admin approves it again.
+    </p>
+
+    <%= button_to "Withdraw and edit",
+                  withdraw_for_editing_event_path(@event),
+                  method: :patch,
+                  class: "btn btn--soft",
+                  form: {
+                    data: {
+                      turbo_confirm: "Return this event to draft? It will stop accepting bookings and require admin approval again."
+                    }
+                  } %>
+  </section>
+<% elsif @event.pending? || @event.approved? %>
+  <p class="tier-hint">
+    This event has bookings, so ticket tiers and prices are locked.
+  </p>
+<% end %>
+
 <div class="edit-grid">
   <section class="card" aria-labelledby="details-heading">
     <h2 id="details-heading" class="card__title"><%= icon(:edit) %> Event details</h2>
