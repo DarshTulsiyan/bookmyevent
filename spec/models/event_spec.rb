@@ -1,6 +1,51 @@
 require "rails_helper"
 
 RSpec.describe Event, type: :model do
+describe "editing reviewed ticket prices" do
+  %i[draft rejected].each do |event_status|
+    it "allows tier editing for #{event_status} events" do
+      event = FactoryBot.build(:event, status: event_status)
+
+      expect(event.ticket_tiers_editable?).to be(true)
+    end
+
+    it "does not withdraw a #{event_status} event" do
+      event = FactoryBot.create(:event, status: event_status)
+
+      expect(event.withdraw_for_editing).to be(false)
+      expect(event.reload.status).to eq(event_status.to_s)
+    end
+  end
+
+  %i[pending approved].each do |event_status|
+    it "locks tiers until an #{event_status} event is withdrawn" do
+      event = FactoryBot.create(:event, status: event_status)
+
+      expect(event.ticket_tiers_editable?).to be(false)
+      expect(event.withdrawable_for_editing?).to be(true)
+
+      expect(event.withdraw_for_editing).to be(true)
+      expect(event.reload).to be_draft
+      expect(event.ticket_tiers_editable?).to be(true)
+    end
+  end
+
+  it "blocks withdrawal when sold inventory is recorded" do
+    event = FactoryBot.create(:event, status: :approved)
+
+    FactoryBot.create(
+      :ticket_tier,
+      event: event,
+      capacity: 10,
+      tickets_sold: 1
+    )
+
+    expect(event.withdrawable_for_editing?).to be(false)
+    expect(event.withdraw_for_editing).to be(false)
+    expect(event.reload).to be_approved
+  end
+end
+
   it "accepts valid event details" do
     expect(FactoryBot.build(:event)).to be_valid
   end

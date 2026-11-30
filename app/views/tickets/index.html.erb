@@ -1,6 +1,21 @@
 <% content_for :title, "My Tickets | BookMyEvent" %>
 <% upcoming_count = @bookings.count { |booking| booking.event.starts_at.future? } %>
 
+<% if @pending_bookings.any? %>
+  <section class="card" aria-labelledby="pending-checkouts-heading">
+    <h2 id="pending-checkouts-heading">Pending checkouts</h2>
+
+    <% @pending_bookings.each do |booking| %>
+      <p>
+        <%= booking.event.title %>
+        —
+        <%= link_to "Open booking ##{booking.id}",
+                    booking_path(booking) %>
+      </p>
+    <% end %>
+  </section>
+<% end %>
+
 <div data-controller="filter">
   <div class="page-header">
     <div>

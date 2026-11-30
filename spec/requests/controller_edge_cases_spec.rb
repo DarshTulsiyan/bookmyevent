@@ -51,7 +51,7 @@ RSpec.describe "Controller edge cases", type: :request do
   end
 
   it "updates and deletes tiers using Turbo Stream responses" do
-    event = FactoryBot.create(:event)
+    event = FactoryBot.create(:event, status: :draft)
     tier = FactoryBot.create(:ticket_tier, event: event)
     log_in(event.organizer)
     headers = { "Accept" => "text/vnd.turbo-stream.html" }
@@ -67,7 +67,7 @@ RSpec.describe "Controller edge cases", type: :request do
   end
 
   it "shows deletion errors when a tier callback refuses deletion" do
-    event = FactoryBot.create(:event)
+    event = FactoryBot.create(:event, status: :draft)
     tier = FactoryBot.create(:ticket_tier, event: event)
     allow_any_instance_of(TicketTier).to receive(:destroy) do |record|
       record.errors.add(:base, "Deletion blocked")
