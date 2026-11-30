@@ -1,0 +1,20 @@
+<%# locals: (event:, back_to_check_in: false) %>
+<div class="page-header">
+  <div>
+    <% if back_to_check_in %>
+      <%= link_to event_check_in_path(event), class: "back-link" do %><%= icon(:arrow_left, size: 15) %> Back to check-in<% end %>
+    <% else %>
+      <%= link_to edit_event_path(event), class: "back-link" do %><%= icon(:arrow_left, size: 15) %> Back to event<% end %>
+    <% end %>
+    <span class="eyebrow"><%= icon(:shield, size: 14) %> Check-in</span>
+    <h1>Event Check-In</h1>
+    <p><%= event.title %> &middot; <%= l event.starts_at, format: :long %></p>
+  </div>
+</div>
+
+<% unless check_in_available?(event) %>
+  <div class="callout callout--warning">
+    <%= icon(:alert) %>
+    <p>This event is not published, so tickets cannot be checked in yet.</p>
+  </div>
+<% end %>

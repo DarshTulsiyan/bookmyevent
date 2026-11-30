@@ -56,6 +56,15 @@ Rails.application.routes.draw do
     post "tiers", to: "ticket_tiers#create", as: :tiers
     patch "tiers/:tier_id", to: "ticket_tiers#update", as: :tier
     delete "tiers/:tier_id", to: "ticket_tiers#destroy"
+
+    # Organizer attendee check-in (organizer of this event only).
+    get "check-in", to: "check_ins#show", as: :check_in
+    post "check-in/qr", to: "check_ins#qr", as: :check_in_qr
+    get "check-in/status", to: "check_ins#status", as: :check_in_status
+    get "check-in/search", to: "check_ins#search", as: :check_in_search
+    get "check-in/tickets/:ticket_id", to: "check_ins#ticket", as: :check_in_ticket
+    post "check-in/tickets/:ticket_id", to: "check_ins#create"
+
     member do
       patch :withdraw_for_editing
       patch :approve

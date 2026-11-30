@@ -10,6 +10,9 @@
   <div class="page-header__actions">
     <span class="chip">Status: <%= event_status_badge(@event) %></span>
     <%= link_to event_path(@event), class: "btn btn--ghost" do %><%= icon(:eye, size: 16) %> View event page<% end %>
+    <% if @event.status_in_database == "approved" %>
+      <%= link_to event_check_in_path(@event), class: "btn btn--primary" do %><%= icon(:check, size: 16) %> Check In Attendees<% end %>
+    <% end %>
   </div>
 </div>
 

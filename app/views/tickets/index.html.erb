@@ -57,7 +57,7 @@
 
         <div class="ticket-grid">
           <% booking.tickets.sort_by(&:id).each do |ticket| %>
-            <article class="ticket-stub <%= "is-past" unless upcoming %>" style="--hue: <%= event_hue(event) %>">
+            <article class="ticket-stub <%= "is-past" unless upcoming %>" style="--hue: <%= event_hue(event) %>" aria-label="Ticket <%= ticket.ticket_code %>">
               <div class="ticket-stub__main">
                 <span class="ticket-stub__tier"><%= ticket.ticket_tier.name %></span>
                 <span class="ticket-stub__event"><%= event.title %></span>
@@ -75,6 +75,24 @@
                   <%= icon(:copy, size: 12) %><span data-clipboard-target="label">Copy</span>
                 </button>
               </div>
+              <div class="ticket-qr">
+                <button type="button"
+                        class="ticket-qr__zoom"
+                        data-controller="qr-zoom"
+                        data-qr-zoom-code-value="<%= ticket.ticket_code %>"
+                        data-action="qr-zoom#open"
+                        aria-label="Show QR code for ticket <%= ticket.ticket_code %> full screen">
+                  <%= ticket_qr_svg(ticket) %>
+                </button>
+                <div class="ticket-qr__info">
+                  <p class="ticket-qr__hint">Present this QR at the entrance. Tap it to enlarge.</p>
+                  <p class="ticket-qr__status">
+                    Status:
+                    <strong class="<%= ticket.checked_in? ? "is-checked-in" : "is-pending" %>"><%= check_in_status_label(ticket) %></strong>
+                  </p>
+                  <p class="ticket-qr__note">This QR admits one person, once. Share it only with the person using this ticket.</p>
+                </div>
+              </div>
             </article>
           <% end %>
         </div>
@@ -85,3 +103,14 @@
 
   <p><%= link_to events_path, class: "back-link" do %><%= icon(:arrow_left, size: 15) %> Browse events<% end %></p>
 </div>
+
+<dialog id="qr-zoom-dialog" class="dialog qr-zoom" aria-label="Ticket QR code">
+  <form method="dialog">
+    <div class="qr-zoom__code" data-qr-zoom-slot></div>
+    <p class="qr-zoom__label" data-qr-zoom-label></p>
+    <p class="muted small">Turn your screen brightness up and hold the phone steady, about 15–25 cm from the camera.</p>
+    <div class="dialog__actions">
+      <button type="submit" class="btn btn--primary">Close</button>
+    </div>
+  </form>
+</dialog>
