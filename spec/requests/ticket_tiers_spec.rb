@@ -8,9 +8,10 @@ RSpec.describe "TicketTiers", type: :request do
     FactoryBot.create(
       :event,
       organizer: organizer,
-      total_capacity: 100
+      total_capacity: 100,
+      status: :draft
     )
-  end
+end
 
   def log_in(user)
     post login_path, params: {

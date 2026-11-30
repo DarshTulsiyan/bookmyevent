@@ -74,4 +74,6 @@ end
 
 gem "aws-sdk-s3", require: false
 
+gem "stripe", "~> 21.1"
+
 gem "rqrcode", "~> 3.2"

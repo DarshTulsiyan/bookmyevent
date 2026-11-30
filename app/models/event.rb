@@ -82,7 +82,35 @@ class Event < ApplicationRecord
     end
   end
 
+  def ticket_tiers_editable?
+    draft? || rejected?
+  end
+
+  def withdrawable_for_editing?
+    (pending? || approved?) && !has_ticket_sales?
+  end
+
+  def withdraw_for_editing
+    with_lock do
+      unless pending? || approved?
+        errors.add(:base, "Only pending or approved events can be withdrawn")
+        next false
+      end
+
+      if has_ticket_sales?
+        errors.add(:base, "Events with bookings cannot be withdrawn")
+        next false
+      end
+
+      update(status: :draft, rejection_reason: nil)
+    end
+  end
+
   private
+
+  def has_ticket_sales?
+    bookings.exists? || ticket_tiers.where("tickets_sold > 0").exists?
+  end
 
   def starts_at_in_future
     return if starts_at.blank? || starts_at.future?
