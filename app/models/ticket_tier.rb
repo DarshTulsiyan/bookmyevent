@@ -1,6 +1,7 @@
 class TicketTier < ApplicationRecord
   belongs_to :event
   has_many :tickets, dependent: :restrict_with_error
+  has_many :booking_items, dependent: :restrict_with_error
 
   validates :price_cents,
           numericality: {
@@ -28,7 +29,16 @@ class TicketTier < ApplicationRecord
   validate :not_below_sold
 
   def seats_left
-    capacity.to_i - tickets_sold.to_i
+    capacity.to_i - tickets_sold.to_i - reserved_quantity
+  end
+
+  def reserved_quantity
+    return 0 unless persisted?
+
+    booking_items
+      .joins(:booking)
+      .where(bookings: { status: "pending_payment" })
+      .sum(:quantity)
   end
 
   def sold_out?

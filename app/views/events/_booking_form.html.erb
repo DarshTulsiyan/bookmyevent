@@ -16,7 +16,7 @@
       <%= hidden_field_tag :event_id, @event.id %>
       <fieldset>
         <legend>Choose your tickets</legend>
-        <p class="muted small">Choose quantities for one or more tiers. Booking completes immediately.</p>
+        <p class="muted small">Choose quantities for one or more tiers. Paid tickets continue to checkout.</p>
 
         <div class="qty-list">
           <% @ticket_tiers.each do |tier| %>
