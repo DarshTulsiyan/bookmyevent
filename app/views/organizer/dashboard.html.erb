@@ -98,7 +98,7 @@
                       </td>
 
                       <td>
-                        <%= tier.seats_left %>
+                        <%= tier.capacity - tier.tickets_sold - @reserved_by_tier.fetch(tier.id, 0) %>
                       </td>
                     </tr>
                   <% end %>
