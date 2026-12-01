@@ -28,6 +28,7 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: :logout
 
   get "/account", to: "home#account", as: :account
+  get "/organizer", to: "organizer#dashboard", as: :organizer_dashboard
 
 resources :bookings, only: %i[create show] do
   post :checkout, on: :member
