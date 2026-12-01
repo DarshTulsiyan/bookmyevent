@@ -29,9 +29,10 @@ Rails.application.routes.draw do
 
   get "/account", to: "home#account", as: :account
 
-  resources :bookings, only: %i[create show] do
-    post :checkout, on: :member
-  end
+resources :bookings, only: %i[create show] do
+  post :checkout, on: :member
+  delete :cancel, on: :member
+end
   resources :tickets, only: :create
   get "/my-tickets", to: "tickets#index", as: :my_tickets
 

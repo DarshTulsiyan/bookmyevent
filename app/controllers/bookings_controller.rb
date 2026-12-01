@@ -2,7 +2,7 @@ class BookingsController < ApplicationController
   include CheckoutRedirect
 
   before_action :attendee_only
-  before_action :set_booking, only: %i[show checkout]
+  before_action :set_booking, only: %i[show checkout cancel]
 
   def create
     @event = Event.find_by(id: params[:event_id])
@@ -32,6 +32,28 @@ class BookingsController < ApplicationController
   def checkout
     redirect_booking_to_checkout(@booking)
   end
+
+
+def cancel
+  StripeCheckoutCancellation.new(@booking).call
+
+  redirect_to booking_path(@booking),
+              notice: "Your checkout has been cancelled. Reserved seats are now available again.",
+              status: :see_other
+rescue StripeCheckoutCancellation::CancellationError => error
+  redirect_to booking_path(@booking),
+              alert: error.message,
+              status: :see_other
+rescue Stripe::StripeError => error
+  Rails.logger.error(
+    "Stripe cancellation failed booking_id=#{@booking.id}: #{error.message}"
+  )
+
+  redirect_to booking_path(@booking),
+              alert: "Checkout could not be cancelled. Please try again.",
+              status: :see_other
+end
+
 
   private
 
