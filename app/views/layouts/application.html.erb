@@ -75,6 +75,9 @@
 
             <% if current_user.can_access_role_view?(:organizer) %>
               <%= nav_link "Create event", new_event_path, icon_name: :plus %>
+              <%= nav_link "Organizer Dashboard",
+               organizer_dashboard_path,
+               icon_name: :dashboard %>
             <% end %>
           <% end %>
         </div>
