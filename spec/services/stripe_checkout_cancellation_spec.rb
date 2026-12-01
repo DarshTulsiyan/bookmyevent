@@ -208,5 +208,4 @@ it "preserves the booking if Stripe does not confirm expiration" do
   expect(booking.reload).to be_pending_payment
   expect(tier.reload.reserved_quantity).to eq(2)
 end
-
 end
