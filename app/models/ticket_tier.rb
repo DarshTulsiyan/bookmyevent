@@ -38,6 +38,7 @@ class TicketTier < ApplicationRecord
     booking_items
       .joins(:booking)
       .where(bookings: { status: "pending_payment" })
+      .where("bookings.expires_at > ?", Time.current)
       .sum(:quantity)
   end
 
