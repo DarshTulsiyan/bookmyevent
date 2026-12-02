@@ -28,10 +28,12 @@ Rails.application.routes.draw do
   delete "/logout", to: "sessions#destroy", as: :logout
 
   get "/account", to: "home#account", as: :account
+  get "/organizer", to: "organizer#dashboard", as: :organizer_dashboard
 
-  resources :bookings, only: %i[create show] do
-    post :checkout, on: :member
-  end
+resources :bookings, only: %i[create show] do
+  post :checkout, on: :member
+  delete :cancel, on: :member
+end
   resources :tickets, only: :create
   get "/my-tickets", to: "tickets#index", as: :my_tickets
   get "/my-tickets/:id/qr", to: "tickets#qr", as: :my_ticket_qr

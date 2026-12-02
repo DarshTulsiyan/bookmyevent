@@ -101,4 +101,70 @@ RSpec.describe "Ticket booking", type: :request do
     expect(response).to redirect_to(login_path)
     expect(Booking.count).to eq(0)
   end
+
+  it "requires login to cancel a booking" do
+  tier.update!(price: "12.50")
+
+  booking = Booking.reserve!(
+    user: attendee,
+    event: event,
+    tickets_by_tier: { tier.id => 2 }
+  )
+
+  delete cancel_booking_path(booking)
+
+  expect(response).to redirect_to(login_path)
+  expect(booking.reload).to be_pending_payment
+end
+
+it "does not allow attendees to cancel another user's booking" do
+  tier.update!(price: "12.50")
+
+  booking = Booking.reserve!(
+    user: FactoryBot.create(:user),
+    event: event,
+    tickets_by_tier: { tier.id => 2 }
+  )
+
+  log_in(attendee)
+  delete cancel_booking_path(booking)
+
+  expect(response).to have_http_status(:not_found)
+  expect(booking.reload).to be_pending_payment
+end
+
+it "cancels a pending booking and releases its reservation" do
+  log_in(attendee)
+  tier.update!(price: "12.50")
+
+  booking = Booking.reserve!(
+    user: attendee,
+    event: event,
+    tickets_by_tier: { tier.id => 2 }
+  )
+
+  delete cancel_booking_path(booking)
+
+  expect(response).to redirect_to(booking_path(booking))
+  expect(response).to have_http_status(:see_other)
+  expect(booking.reload).to be_cancelled
+  expect(tier.reload.reserved_quantity).to eq(0)
+  expect(flash[:notice]).to include("checkout has been cancelled")
+end
+
+it "does not cancel an already confirmed booking" do
+  log_in(attendee)
+
+  booking = Booking.place!(
+    user: attendee,
+    event: event,
+    tickets_by_tier: { tier.id => 2 }
+  )
+
+  delete cancel_booking_path(booking)
+
+  expect(response).to redirect_to(booking_path(booking))
+  expect(booking.reload).to be_confirmed
+  expect(flash[:alert]).to eq("This booking cannot be cancelled")
+end
 end

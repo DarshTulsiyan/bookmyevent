@@ -1463,3 +1463,130 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; padding: 0.1rem 0.4rem;
 .ticket-list[style*="--hue"] { border-left: 4px solid hsl(var(--hue) 70% 55%); }
 .ticket-list[style*="--hue"] > summary .icon { color: hsl(var(--hue) 70% 55%); }
 .ticket-list.is-past { border-left-color: var(--border-strong); }
+
+/* ---------- Organizer sales dashboard ---------- */
+
+.sales-event-list {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.sales-event {
+  min-width: 0;
+  animation: rise 0.4s ease both;
+}
+
+.sales-event__head {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sales-event__head h2 {
+  margin-bottom: 0.55rem;
+}
+
+.sales-event__section-title {
+  margin: 1.25rem 0 0.85rem;
+  font-size: 0.95rem;
+  color: var(--text-2);
+}
+
+.sales-event .table-wrap {
+  border: 1px solid var(--border);
+}
+
+.sales-event .table td {
+  white-space: nowrap;
+}
+
+.sales-event .table td:first-child {
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .sales-event__head {
+    align-items: flex-start;
+  }
+
+  .sales-event__head .page-header__actions {
+    width: 100%;
+  }
+
+  .sales-event__head .page-header__actions .btn {
+    flex: 1;
+  }
+}
+
+
+/* ---------- Organizer sales dashboard ---------- */
+
+.sales-event-list {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.75rem;
+}
+
+.sales-event {
+  min-width: 0;
+  animation: rise 0.4s ease both;
+}
+
+.sales-event__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sales-event__head h2 {
+  margin-bottom: 0.35rem;
+}
+
+.sales-event__head p {
+  margin: 0;
+}
+
+.sales-event__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.sales-event__section-title {
+  margin: 1.25rem 0 0.85rem;
+  font-size: 0.95rem;
+  color: var(--text-2);
+}
+
+.sales-event .table-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow-x: auto;
+}
+
+.sales-event .table {
+  min-width: 650px;
+}
+
+.sales-event .table td:first-child {
+  white-space: normal;
+}
+
+@media (max-width: 700px) {
+  .sales-event__head {
+    flex-direction: column;
+  }
+
+  .sales-event__actions {
+    width: 100%;
+  }
+
+  .sales-event__actions .btn {
+    flex: 1;
+    text-align: center;
+  }
+}
