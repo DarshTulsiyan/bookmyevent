@@ -34,6 +34,7 @@ Rails.application.routes.draw do
   end
   resources :tickets, only: :create
   get "/my-tickets", to: "tickets#index", as: :my_tickets
+  get "/my-tickets/:id/qr", to: "tickets#qr", as: :my_ticket_qr
 
   get "/admin", to: "admin#dashboard", as: :admin
   get "/admin/users", to: "admin#users", as: :admin_users

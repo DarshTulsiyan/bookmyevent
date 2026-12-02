@@ -526,31 +526,94 @@ RSpec.describe "Organizer attendee check-in", type: :request do
   describe "attendee ticket page" do
     before { log_in(alice) }
 
-    it "shows one QR code and status per ticket" do
+    it "lists tickets compactly with a Show QR button per ticket and no inline QR codes" do
       get my_tickets_path
 
-      expect(response.body.scan("ticket-qr__svg").size).to eq(4)
-      expect(response.body).to include("Present this QR at the entrance.", "Not Checked In", "General Admission")
+      expect(response.body).not_to include("<svg class=\"ticket-qr__svg")
+      expect(response.body.scan(/>Show QR</).size).to eq(4)
+      expect(response.body).to include("Show QR codes", "0 / 4 checked in", "Not Checked In", "General Admission")
       tickets.each do |ticket|
-        expect(response.body).to include(ApplicationController.helpers.ticket_qr_svg(ticket))
+        expect(response.body).to include(%(data-ticket-qr-url-param="#{my_ticket_qr_path(ticket)}"))
       end
     end
 
-    it "does not put the credential digest, nonce or ids in the page" do
+    it "summarizes each booking on one pass with its ticket list collapsed" do
+      big_booking = FactoryBot.create(:booking, user: alice, event: event)
+      6.times { FactoryBot.create(:ticket, booking: big_booking, ticket_tier: tier) }
+
+      get my_tickets_path
+
+      expect(response.body).to include("4 × General Admission", "6 × General Admission")
+      expect(response.body.scan(/<details class="ticket-list/).size).to eq(2)
+      expect(response.body).not_to match(/<details class="ticket-list[^>]*\bopen\b/)
+      expect(response.body.scan(/>Show QR</).size).to eq(10)
+    end
+
+    it "gives each booking its own colour, even for the same event" do
+      second = FactoryBot.create(:booking, user: alice, event: event)
+      FactoryBot.create(:ticket, booking: second, ticket_tier: tier)
+
+      get my_tickets_path
+
+      hues = response.body.scan(/class="ticket-stub booking-pass[^"]*" style="--hue: (\d+)"/).flatten
+      expect(hues.size).to eq(2)
+      expect(hues.uniq.size).to eq(2)
+    end
+
+    it "serves each ticket's own QR code as an uncached SVG" do
+      tickets.each do |ticket|
+        get my_ticket_qr_path(ticket)
+
+        expect(response).to have_http_status(:ok)
+        expect(response.media_type).to eq("image/svg+xml")
+        expect(response.headers["Cache-Control"]).to include("no-store")
+        expect(response.body).to eq(ApplicationController.helpers.ticket_qr_svg(ticket))
+      end
+    end
+
+    it "keeps each ticket's QR stable across requests" do
+      get my_ticket_qr_path(tickets[0])
+      first = response.body
+
+      get my_ticket_qr_path(tickets[0])
+      expect(response.body).to eq(first)
+
+      get my_ticket_qr_path(tickets[1])
+      expect(response.body).not_to eq(first)
+    end
+
+    it "never serves another user's QR code or one for an unconfirmed booking" do
+      get my_ticket_qr_path(other_ticket) # Alice's, other event: allowed
+      expect(response).to have_http_status(:ok)
+
+      bob = FactoryBot.create(:user)
+      bobs_ticket = FactoryBot.create(:ticket, ticket_tier: tier, booking: FactoryBot.create(:booking, user: bob, event: event))
+      get my_ticket_qr_path(bobs_ticket)
+      expect(response).to have_http_status(:not_found)
+
+      booking.update!(status: :cancelled)
+      get my_ticket_qr_path(tickets[0])
+      expect(response).to have_http_status(:not_found)
+
+      get my_ticket_qr_path(999_999_999)
+      expect(response).to have_http_status(:not_found)
+    end
+
+    it "requires the attendee to be logged in for QR codes" do
+      delete logout_path
+      get my_ticket_qr_path(tickets[0])
+
+      expect(response).to redirect_to(login_path)
+    end
+
+    it "does not put the credential, digest or nonce in the page" do
       get my_tickets_path
 
       tickets.each do |ticket|
+        expect(response.body).not_to include(ticket.qr_credential)
         expect(response.body).not_to include(ticket.qr_token_digest)
         expect(response.body).not_to include(ticket.qr_nonce)
       end
-    end
-
-    it "keeps each ticket's QR stable across page loads" do
-      get my_tickets_path
-      first_body = response.body.scan(%r{<svg[^>]*ticket-qr__svg.*?</svg>}m)
-
-      get my_tickets_path
-      expect(response.body.scan(%r{<svg[^>]*ticket-qr__svg.*?</svg>}m)).to eq(first_body)
     end
 
     it "shows Checked In for only the admitted ticket" do

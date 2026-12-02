@@ -44,7 +44,8 @@ Every request follows the same path: **route → controller (`current_user`, plu
 | Manage ticket tiers | `POST /events/:id/tiers`, `PATCH/DELETE /events/:id/tiers/:tier_id` | `TicketTiersController` | save / delete `TicketTier` | event edit page |
 | Approve / reject event | `PATCH /events/:id/approve`, `/reject` | `EventsController#approve`, `#reject` | `event.approve` / `event.reject` | pending events list |
 | Book tickets | `POST /bookings` | `BookingsController#create` | `Booking.place!` | My Tickets (or event page with error) |
-| View my tickets | `GET /my-tickets` | `TicketsController#index` | user's bookings with tickets | My Tickets page with one QR code and check-in status per ticket |
+| View my tickets | `GET /my-tickets` | `TicketsController#index` | user's bookings with tickets | My Tickets page: compact ticket stubs with status and a **Show QR** button |
+| Ticket QR image | `GET /my-tickets/:id/qr` | `TicketsController#qr` | current user's ticket on a confirmed booking (404 otherwise) | SVG QR code, `Cache-Control: no-store` |
 | Check-in page | `GET /events/:event_id/check-in` | `CheckInsController#show` | attendance counts, event's tickets | scanner, search box, dashboard |
 | Scan a QR code | `POST /events/:event_id/check-in/qr` | `CheckInsController#qr` | `Ticket.find_by_qr_credential` → `TicketCheckInService.call` | result panel (HTML fragment) |
 | Live status | `GET /events/:event_id/check-in/status?since=` | `CheckInsController#status` | event totals, ids of tickets checked in since the cursor | JSON polled every 5 s by the check-in page |
@@ -170,7 +171,7 @@ flowchart TD
 | Event page | `/events/:id` | Depends on status | Details, tier table with seats left / "Sold Out", booking form (attendees) or status + approve / reject (admins) |
 | New / edit event | `/events/new`, `/events/:id/edit` | Owning organizer | Event form and tier management |
 | My account | `/account` | Logged in | Profile; organizers see their events and statuses |
-| My Tickets | `/my-tickets` | Attendees | Bookings, newest first. Each ticket shows its Ticket ID, ticket type, QR code ("Present this QR at the entrance.") and status (Not Checked In / Checked In) |
+| My Tickets | `/my-tickets` | Attendees | One ticket pass per booking, newest first: event, date, venue, tier summary (e.g. "2 × VIP · 2 × General"), ticket count, an "x / y checked in" bar and **Show QR codes**. Below it is a collapsible compact list of the booking's tickets (Ticket ID, type, status, Copy, **Show QR**). The list starts collapsed and opens when clicked, so even a 50-ticket booking stays one card. The QR viewer shows one large QR at a time, with previous / next (buttons, arrow keys or swipe). QR images load only when opened. |
 | Event check-in | `/events/:id/check-in` | Owning organizer | Checked-in / remaining / total counts, **Scan QR** camera panel, Ticket ID or attendee search, ticket list |
 | Check-in ticket | `/events/:id/check-in/tickets/:ticket_id` | Owning organizer | Ticket ID, event, ticket type, purchaser, status, and a **CHECK IN** button |
 | Attendee search | `/events/:id/check-in/search?q=` | Owning organizer | Matching purchasers for this event only, their bookings (e.g. "2 / 4 checked in"), and a **Check In** button per ticket |

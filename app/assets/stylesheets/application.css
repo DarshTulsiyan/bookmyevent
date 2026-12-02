@@ -1379,19 +1379,7 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; padding: 0.1rem 0.4rem;
   .recommendation-card { transition: none; }
 }
 
-/* ---------- Ticket QR (attendee wallet) ---------- */
-.ticket-qr {
-  grid-column: 1 / -1; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;
-  padding: 1rem 1.2rem; background: rgb(0 0 0 / 0.14); border-top: 2px dashed rgb(255 255 255 / 0.45);
-}
-.ticket-qr__svg { width: 168px; height: 168px; flex-shrink: 0; border-radius: 12px; background: #fff; }
-.ticket-qr__info { flex: 1; min-width: 140px; display: grid; gap: 0.35rem; }
-.ticket-qr__info p { margin: 0; }
-.ticket-qr__hint { font-weight: 700; }
-.ticket-qr__status strong { display: inline-block; padding: 0.15rem 0.55rem; border-radius: 99px; background: rgb(255 255 255 / 0.2); }
-.ticket-qr__status strong.is-checked-in { background: #fff; color: var(--success); }
-.ticket-qr__note { font-size: 0.75rem; opacity: 0.85; }
-.ticket-stub:has(.ticket-qr):hover { transform: none; }
+/* ---------- Ticket QR viewer (attendee wallet) ---------- */
 
 /* ---------- Organizer check-in ---------- */
 .checkin-headline { font-size: 1.6rem; margin: 0 0 1rem; }
@@ -1429,14 +1417,49 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; padding: 0.1rem 0.4rem;
 .checkin-ticket-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
 .checkin-ticket-list li { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.5rem 0.75rem; border-radius: 12px; background: var(--surface-2); }
 .checkin-ticket-list li form { margin-left: auto; }
-.ticket-qr__zoom { padding: 0; border: 0; background: none; border-radius: 12px; cursor: zoom-in; line-height: 0; }
-.ticket-qr__zoom:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .qr-zoom { width: min(480px, calc(100vw - 32px)); text-align: center; }
 .qr-zoom form { display: grid; gap: 0.75rem; justify-items: center; padding: 1.25rem; }
 .qr-zoom__code { width: 100%; line-height: 0; }
-.qr-zoom__svg { width: 100%; height: auto; aspect-ratio: 1; background: #fff; border-radius: 12px; }
+.qr-zoom__img { display: block; width: 100%; height: auto; aspect-ratio: 1; background: #fff; border-radius: 12px; }
 .qr-zoom__label { margin: 0; font-weight: 800; font-family: var(--font-mono); }
 .qr-zoom .dialog__actions { width: 100%; justify-content: center; }
 @keyframes checkin-row-flash { from { background: var(--success-soft); } to { background: transparent; } }
 .table tbody tr.is-just-checked-in { animation: checkin-row-flash 2.5s ease-out; }
 @media (prefers-reduced-motion: reduce) { .table tbody tr.is-just-checked-in { animation: none; } }
+.qr-zoom__meta { margin: -0.4rem 0 0; color: var(--muted); font-weight: 650; }
+.qr-zoom__nav { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.qr-zoom__nav[hidden] { display: none; }
+.qr-zoom__position { min-width: 5rem; font-weight: 700; }
+/* One pass per booking; individual tickets live in a compact list below it. */
+.booking-pass { margin-bottom: 0.75rem; }
+.booking-pass:hover { transform: none; }
+.booking-pass .ticket-stub__event { margin: 0.1rem 0; font-size: 1.2rem; }
+.booking-pass .ticket-stub__date { display: inline-flex; align-items: center; gap: 0.3rem; flex-wrap: wrap; }
+.booking-pass__progress { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.5rem; font-size: 0.8rem; font-weight: 700; }
+.booking-pass__bar { flex: 0 1 180px; height: 6px; border-radius: 99px; background: rgb(255 255 255 / 0.25); overflow: hidden; }
+.booking-pass__bar > span { display: block; height: 100%; background: #fff; border-radius: inherit; }
+.booking-pass__count { font-size: 1.8rem; line-height: 1; }
+.booking-pass__qr-btn { background: #fff; color: hsl(var(--hue) 70% 35%); border-color: transparent; white-space: nowrap; }
+.booking-pass__qr-btn:hover { filter: brightness(0.95); }
+.booking-pass__link { color: #fff; font-size: 0.78rem; font-weight: 700; opacity: 0.85; }
+.ticket-list { border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.ticket-list > summary { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; padding: 0.7rem 1rem; cursor: pointer; font-weight: 700; list-style: none; }
+.ticket-list > summary::-webkit-details-marker { display: none; }
+.ticket-list > summary span:first-child { display: inline-flex; align-items: center; gap: 0.4rem; }
+.ticket-list > summary span:first-child::after { content: "▸"; color: var(--muted); transition: transform 0.15s; }
+.ticket-list[open] > summary span:first-child::after { transform: rotate(90deg); }
+.ticket-rows { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; border-top: 1px solid var(--border); }
+.ticket-row { display: grid; grid-template-columns: 6.5rem 1fr auto auto; align-items: center; gap: 0.75rem; padding: 0.5rem 1rem; border-bottom: 1px solid var(--border); }
+.ticket-row:last-child { border-bottom: 0; }
+.ticket-row__code { font-weight: 800; }
+.ticket-row__tier { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ticket-row__actions { display: flex; gap: 0.4rem; }
+@media (max-width: 560px) {
+  .ticket-row { grid-template-columns: 1fr auto; row-gap: 0.4rem; }
+  .ticket-row__actions { grid-column: 1 / -1; }
+  .ticket-row__actions .btn { flex: 1; justify-content: center; }
+}
+/* Each booking's ticket list picks up its pass colour (--hue set per booking). */
+.ticket-list[style*="--hue"] { border-left: 4px solid hsl(var(--hue) 70% 55%); }
+.ticket-list[style*="--hue"] > summary .icon { color: hsl(var(--hue) 70% 55%); }
+.ticket-list.is-past { border-left-color: var(--border-strong); }
