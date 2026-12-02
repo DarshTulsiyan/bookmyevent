@@ -6,8 +6,12 @@ class Booking < ApplicationRecord
   belongs_to :event
 
   has_many :tickets, dependent: :restrict_with_error
+  has_many :active_tickets, -> { where(cancelled_at: nil) },
+           class_name: "Ticket",
+           inverse_of: :booking
 
   has_many :booking_items, dependent: :restrict_with_error
+
 
   enum :status, {
     pending_payment: "pending_payment",
@@ -195,6 +199,10 @@ class Booking < ApplicationRecord
           confirmed_at: Time.current,
           stripe_payment_intent_id: session.payment_intent
         )
+
+        # If this booking originated from a waitlist reservation, mark it converted
+        WaitlistEntry.find_by(booking_id: id, status: :notified)
+                     &.update!(status: :converted)
       elsif session.status == "expired"
         update!(status: :expired)
       else
@@ -202,4 +210,5 @@ class Booking < ApplicationRecord
       end
     end
   end
+
 end

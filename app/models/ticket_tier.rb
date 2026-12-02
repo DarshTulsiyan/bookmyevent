@@ -45,6 +45,7 @@ class TicketTier < ApplicationRecord
     seats_left == 0
   end
 
+
   def price
     return @price_input if defined?(@price_input)
     return if price_cents.nil?
