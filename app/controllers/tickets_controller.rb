@@ -15,6 +15,21 @@ class TicketsController < ApplicationController
                                     .order(created_at: :desc, id: :desc)
   end
 
+  # One ticket's QR code as an SVG image, loaded only when the attendee opens
+  # it. Limited to the current user's own confirmed bookings; never cached,
+  # because the QR is the admission credential.
+  def qr
+    ticket = Ticket.joins(:booking)
+                   .merge(current_user.bookings.confirmed)
+                   .find_by(id: params[:id])
+    return head :not_found unless ticket
+
+    response.headers["Cache-Control"] = "private, no-store"
+    send_data helpers.ticket_qr_svg(ticket),
+              type: "image/svg+xml",
+              disposition: "inline"
+  end
+
   def create
     ticket_tier = TicketTier.includes(:event).find_by(
       id: params[:ticket_tier_id]

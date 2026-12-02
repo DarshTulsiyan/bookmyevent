@@ -36,6 +36,7 @@ resources :bookings, only: %i[create show] do
 end
   resources :tickets, only: :create
   get "/my-tickets", to: "tickets#index", as: :my_tickets
+  get "/my-tickets/:id/qr", to: "tickets#qr", as: :my_ticket_qr
 
   get "/admin", to: "admin#dashboard", as: :admin
   get "/admin/users", to: "admin#users", as: :admin_users
@@ -58,6 +59,15 @@ end
     post "tiers", to: "ticket_tiers#create", as: :tiers
     patch "tiers/:tier_id", to: "ticket_tiers#update", as: :tier
     delete "tiers/:tier_id", to: "ticket_tiers#destroy"
+
+    # Organizer attendee check-in (organizer of this event only).
+    get "check-in", to: "check_ins#show", as: :check_in
+    post "check-in/qr", to: "check_ins#qr", as: :check_in_qr
+    get "check-in/status", to: "check_ins#status", as: :check_in_status
+    get "check-in/search", to: "check_ins#search", as: :check_in_search
+    get "check-in/tickets/:ticket_id", to: "check_ins#ticket", as: :check_in_ticket
+    post "check-in/tickets/:ticket_id", to: "check_ins#create"
+
     member do
       patch :withdraw_for_editing
       patch :approve

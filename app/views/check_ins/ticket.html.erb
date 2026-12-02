@@ -1,0 +1,37 @@
+<% content_for :title, "Ticket #{@ticket.ticket_code} | Check-In | BookMyEvent" %>
+<% booking = @ticket.booking %>
+
+<%= render "check_ins/header", event: @event, back_to_check_in: true %>
+
+<% if @result %>
+  <%= render "check_ins/result", result: @result, event: @event %>
+<% end %>
+
+<section class="card checkin-ticket" aria-labelledby="ticket-heading">
+  <h2 id="ticket-heading">Ticket <code><%= @ticket.ticket_code %></code></h2>
+
+  <dl class="checkin-result__details">
+    <div><dt>Event</dt><dd><%= @event.title %></dd></div>
+    <div><dt>Ticket Type</dt><dd><%= @ticket.ticket_tier.name %></dd></div>
+    <div><dt>Purchaser</dt><dd><%= booking.user.name %></dd></div>
+    <div><dt>Booking</dt><dd>#<%= booking.id %></dd></div>
+    <div><dt>Status</dt><dd><%= check_in_status_badge(@ticket) %></dd></div>
+    <% if @ticket.checked_in? %>
+      <div><dt>Checked in at</dt><dd><%= check_in_time(@ticket.checked_in_at) %></dd></div>
+    <% end %>
+  </dl>
+
+  <% if !@ticket.checked_in? && booking.confirmed? && check_in_available?(@event) %>
+    <%= button_to event_check_in_ticket_path(@event, @ticket.id),
+                  method: :post,
+                  class: "btn btn--primary btn--lg",
+                  form: { class: "form-actions" } do %>
+      <%= icon(:check, size: 18) %> CHECK IN
+    <% end %>
+  <% end %>
+</section>
+
+<section class="card" aria-labelledby="next-heading">
+  <h2 id="next-heading" class="card__title"><%= icon(:search) %> Find another ticket</h2>
+  <%= render "check_ins/search_form", event: @event %>
+</section>

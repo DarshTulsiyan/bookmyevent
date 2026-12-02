@@ -32,6 +32,9 @@
 
       <% if owner %>
         <%= link_to edit_event_path(@event), class: "btn btn--ghost btn--sm" do %><%= icon(:edit, size: 15) %> Edit event<% end %>
+        <% if @event.approved? %>
+          <%= link_to event_check_in_path(@event), class: "btn btn--ghost btn--sm" do %><%= icon(:check, size: 15) %> Check In Attendees<% end %>
+        <% end %>
       <% end %>
 
       <%= render "events/document_links", event: @event %>

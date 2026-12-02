@@ -56,6 +56,9 @@
               <p><%= l event.starts_at, format: :long %> &middot; <%= event.venue %></p>
             </div>
             <div class="event-row__actions">
+              <% if event.approved? %>
+                <%= link_to "Check in", event_check_in_path(event), class: "btn btn--soft btn--sm" %>
+              <% end %>
               <%= link_to "Manage", edit_event_path(event), class: "btn btn--ghost btn--sm" %>
             </div>
           </li>
@@ -101,6 +104,9 @@
               <p><%= l event.starts_at, format: :long %> &middot; <%= event.venue %></p>
             </div>
             <div class="event-row__actions">
+              <% if event.approved? %>
+                <%= link_to event_check_in_path(event), class: "btn btn--soft btn--sm", aria: { label: "Check in attendees for #{event.title}" } do %><%= icon(:check, size: 14) %> Check in<% end %>
+              <% end %>
               <%= link_to edit_event_path(event), class: "btn btn--ghost btn--sm", aria: { label: "Manage #{event.title}" } do %><%= icon(:edit, size: 14) %> Manage<% end %>
             </div>
           </li>
