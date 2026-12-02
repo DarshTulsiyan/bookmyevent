@@ -40,11 +40,19 @@ module CheckInsHelper
   end
 
   def check_in_status_label(ticket)
-    ticket.checked_in? ? "Checked In" : "Not Checked In"
+    if ticket.cancelled?
+      "Cancelled"
+    elsif ticket.checked_in?
+      "Checked In"
+    else
+      "Not Checked In"
+    end
   end
 
   def check_in_status_badge(ticket)
-    if ticket.checked_in?
+    if ticket.cancelled?
+      tag.span "Cancelled", class: "badge badge-rejected"
+    elsif ticket.checked_in?
       tag.span "Checked In", class: "badge badge-approved"
     elsif !ticket.booking.confirmed?
       tag.span "Not valid", class: "badge badge-rejected"
