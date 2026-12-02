@@ -12,7 +12,7 @@
         <span class="chip chip--danger">Sold Out</span>
         <% if current_user&.attendee? %>
           <% waitlist_entry = current_user.waitlist_entries.find_by(ticket_tier: tier, status: [:waiting, :notified]) %>
-          <% if waitlist_entry&.notified? && waitlist_entry.booking %>
+          <% if waitlist_entry&.notified? && waitlist_entry.booking&.pending_payment? && waitlist_entry.booking.expires_at&.future? %>
             <%= link_to "Complete checkout →", booking_path(waitlist_entry.booking), class: "btn btn--primary btn--sm" %>
           <% elsif waitlist_entry %>
             <span class="muted small" style="font-size:0.75rem;">✓ On waitlist</span>

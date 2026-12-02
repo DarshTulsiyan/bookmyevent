@@ -10,6 +10,8 @@ class Booking < ApplicationRecord
            class_name: "Ticket",
            inverse_of: :booking
 
+  after_update_commit :handle_waitlist_on_status_change, if: :saved_change_to_status?
+
   has_many :booking_items, dependent: :restrict_with_error
 
 
@@ -211,4 +213,22 @@ class Booking < ApplicationRecord
     end
   end
 
+
+  private
+
+  # When a waitlist-originated booking expires or is cancelled without payment,
+  # abandon the waitlist entry and re-trigger promotion for the next person.
+  def handle_waitlist_on_status_change
+    return unless expired? || cancelled?
+
+    entry = WaitlistEntry.find_by(booking_id: id, status: :notified)
+    return unless entry
+
+    entry.update!(status: :abandoned)
+
+    # Re-promote next person in queue for each affected tier
+    booking_items.includes(:ticket_tier).each do |item|
+      WaitlistNotifier.call(item.ticket_tier)
+    end
+  end
 end
