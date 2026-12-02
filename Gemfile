@@ -73,6 +73,7 @@ group :development, :test do
 end
 
 gem "aws-sdk-s3", require: false
+gem "redis", "~> 5.0"
 
 gem "stripe", "~> 21.1"
 
