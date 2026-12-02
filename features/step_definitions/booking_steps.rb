@@ -165,8 +165,8 @@ Given("2 General tickets and 1 VIP ticket have been sold") do
   @vip.update!(price: "25.00")
 
   [
-    [@general, 2],
-    [@vip, 1]
+    [ @general, 2 ],
+    [ @vip, 1 ]
   ].each do |tier, quantity|
     booking = Booking.reserve!(
       user: FactoryBot.create(:user),

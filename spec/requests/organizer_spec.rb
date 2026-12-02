@@ -117,41 +117,41 @@ RSpec.describe "Organizer dashboard", type: :request do
       expect(page_text).to include("Reserved Seats 2")
     end
 
-it "calculates sales separately for each ticket tier" do
-  vip_tier = FactoryBot.create(
-    :ticket_tier,
-    event: event,
-    name: "VIP",
-    capacity: 10,
-    price: "25.00"
-  )
-  tier.update!(name: "General")
+    it "calculates sales separately for each ticket tier" do
+      vip_tier = FactoryBot.create(
+        :ticket_tier,
+        event: event,
+        name: "VIP",
+        capacity: 10,
+        price: "25.00"
+      )
+      tier.update!(name: "General")
 
-  create_confirmed_booking(
-    user: attendee,
-    event: event,
-    tier: tier,
-    quantity: 2
-  )
+      create_confirmed_booking(
+        user: attendee,
+        event: event,
+        tier: tier,
+        quantity: 2
+      )
 
-  create_confirmed_booking(
-    user: attendee,
-    event: event,
-    tier: vip_tier,
-    quantity: 1
-  )
+      create_confirmed_booking(
+        user: attendee,
+        event: event,
+        tier: vip_tier,
+        quantity: 1
+      )
 
-  get organizer_dashboard_path
+      get organizer_dashboard_path
 
-  document = Nokogiri::HTML(response.body)
-  rows = document.css("table tbody tr").map do |row|
-    row.css("td").map { |cell| cell.text.squish }
-  end
+      document = Nokogiri::HTML(response.body)
+      rows = document.css("table tbody tr").map do |row|
+        row.css("td").map { |cell| cell.text.squish }
+      end
 
-  expect(response).to have_http_status(:ok)
-  expect(rows).to include(["General", "2", "$25.00", "0", "8"])
-  expect(rows).to include(["VIP", "1", "$25.00", "0", "9"])
-end
+      expect(response).to have_http_status(:ok)
+      expect(rows).to include([ "General", "2", "$25.00", "0", "8" ])
+      expect(rows).to include([ "VIP", "1", "$25.00", "0", "9" ])
+    end
 
     it "uses the captured booking-item price instead of the current tier price" do
       create_confirmed_booking(
