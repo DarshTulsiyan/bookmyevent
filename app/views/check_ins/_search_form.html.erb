@@ -1,0 +1,19 @@
+<%# locals: (event:, query: nil) %>
+<%= form_with url: event_check_in_search_path(event), method: :get, class: "form checkin-search", role: "search" do |form| %>
+  <%= form.label :q, "Ticket ID or attendee name / email" %>
+  <div class="checkin-search__row">
+    <div class="input-icon">
+      <%= icon(:search) %>
+      <%= form.search_field :q,
+                            value: query,
+                            class: "input",
+                            placeholder: "#00042, name or email",
+                            maxlength: CheckInsController::MAX_QUERY_LENGTH,
+                            autocomplete: "off",
+                            autocapitalize: "off",
+                            spellcheck: false,
+                            required: true %>
+    </div>
+    <%= form.submit "Search", class: "btn btn--primary", name: nil %>
+  </div>
+<% end %>

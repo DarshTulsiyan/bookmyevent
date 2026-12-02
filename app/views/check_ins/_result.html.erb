@@ -1,0 +1,42 @@
+<%# locals: (result:, event:, stats: nil, scanner: false) %>
+<% copy = check_in_result_copy(result) %>
+<% ticket = result.ticket %>
+<div class="checkin-result checkin-result--<%= copy[:tone] %>"
+     role="status"
+     data-checkin-result
+     data-status="<%= result.status %>"
+     <% if ticket&.checked_in? %>data-checked-in-ticket-id="<%= ticket.id %>"<% end %>
+     <% if stats %>data-checked-in="<%= stats[:checked_in] %>" data-total="<%= stats[:total] %>" data-remaining="<%= stats[:remaining] %>"<% end %>>
+  <p class="checkin-result__title">
+    <span class="checkin-result__icon"><%= icon(copy[:icon], size: 22) %></span>
+    <%= copy[:title].upcase %>
+  </p>
+
+  <% if copy[:message] %>
+    <p class="checkin-result__message"><%= copy[:message] %></p>
+  <% end %>
+
+  <% if ticket %>
+    <dl class="checkin-result__details">
+      <div><dt>Ticket</dt><dd><code><%= ticket.ticket_code %></code></dd></div>
+      <div><dt>Ticket Type</dt><dd><%= ticket.ticket_tier.name %></dd></div>
+      <div><dt>Booking</dt><dd>#<%= ticket.booking_id %></dd></div>
+
+      <% if result.status == :checked_in %>
+        <% checked, total = result.booking_attendance %>
+        <div><dt>Booking attendance</dt><dd><%= checked %> / <%= total %> tickets checked in</dd></div>
+        <div><dt>Checked in at</dt><dd><%= check_in_time(ticket.checked_in_at) %></dd></div>
+      <% elsif result.status == :already_checked_in %>
+        <div><dt>Originally checked in</dt><dd><%= check_in_time(ticket.checked_in_at) %></dd></div>
+      <% end %>
+    </dl>
+  <% end %>
+
+  <% if scanner %>
+    <div class="form-actions">
+      <button type="button" class="btn btn--primary" data-action="checkin-scanner#next">
+        <%= icon(:arrow_right, size: 16) %> Scan Next
+      </button>
+    </div>
+  <% end %>
+</div>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_043040) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -141,8 +141,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_043040) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "booking_id", null: false
+    t.string "qr_nonce", null: false
+    t.string "qr_token_digest", null: false
+    t.bigint "checked_in_by_id"
     t.index ["booking_id"], name: "index_tickets_on_booking_id"
+    t.index ["checked_in_by_id"], name: "index_tickets_on_checked_in_by_id"
+    t.index ["qr_nonce"], name: "index_tickets_on_qr_nonce", unique: true
+    t.index ["qr_token_digest"], name: "index_tickets_on_qr_token_digest", unique: true
     t.index ["ticket_tier_id"], name: "index_tickets_on_ticket_tier_id"
+    t.check_constraint "char_length(qr_token_digest::text) = 64", name: "tickets_qr_token_digest_sha256"
+    t.check_constraint "checked_in_by_id IS NULL OR checked_in_at IS NOT NULL", name: "tickets_checked_in_by_requires_checked_in_at"
   end
 
   create_table "users", force: :cascade do |t|
@@ -169,4 +177,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_043040) do
   add_foreign_key "ticket_tiers", "events"
   add_foreign_key "tickets", "bookings"
   add_foreign_key "tickets", "ticket_tiers"
+  add_foreign_key "tickets", "users", column: "checked_in_by_id", on_delete: :nullify
 end

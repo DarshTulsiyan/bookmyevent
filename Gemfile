@@ -75,3 +75,6 @@ end
 gem "aws-sdk-s3", require: false
 
 gem "stripe", "~> 21.1"
+
+# Server-side SVG QR codes for per-ticket check-in credentials
+gem "rqrcode", "~> 3.1"

@@ -65,6 +65,9 @@
   * Organizer enters Ticket ID on check-in dashboard.
   * System verifies ticket belongs to the event and marks as checked in with timestamp.
   * System displays check-in confirmation message.
+  * Organizer can also search the purchaser's name or email. Results only show tickets for this event.
+  * Each ticket has its own QR code that the organizer can scan with a phone camera. Checking in one ticket never checks in the rest of its booking.
+  * Only the event's organizer can open the check-in page or check tickets in.
 
 ### US-07: Admin Approves or Rejects Events
 
@@ -92,6 +95,7 @@
   * System rejects check-in if ticket was already used.
   * System shows error message stating ticket is already checked in.
   * Original check-in record and timestamp are preserved.
+  * If the same ticket is scanned on two devices at the same moment, only one check-in succeeds.
 
 ### US-10: Unauthorized Access Redirect
 

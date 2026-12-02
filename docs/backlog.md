@@ -54,8 +54,8 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 
 | Priority | ID | Story | Role | Points | Status | Owner |
 |---|---|---|---|---|---|---|
-| 8 | US-06 | Organizer checks in an attendee by Ticket ID | Organizer | 5 | ⬜ To Do | TBD |
-| 9 | US-09 | Duplicate check-in rejection | Organizer | 2 | ⬜ To Do | TBD |
+| 8 | US-06 | Organizer checks in an attendee by Ticket ID | Organizer | 5 | ✅ Done | TBD |
+| 9 | US-09 | Duplicate check-in rejection | Organizer | 2 | ✅ Done | TBD |
 | 10 | US-10 | Unauthorized access redirect | All Users | 2 | 🟡 In Progress | TBD |
 | 11 | US-11 | Organizer dashboard | Organizer | 3 | 🟡 In Progress | TBD |
 | 12 | US-12 | Admin dashboard | Admin | 3 | 🟡 In Progress | TBD |
@@ -65,19 +65,25 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 
 **Committed:** 15 points · **Stretch:** 13 points
 
-### US-06: Organizer Checks In an Attendee by Ticket ID ⬜
+### US-06: Organizer Checks In an Attendee by Ticket ID ✅
 *5 points.* Organizers check attendees in at the door by Ticket ID or name.
-- [ ] Check-in dashboard where the organizer enters a Ticket ID.
-- [ ] Verify the ticket belongs to the event, then set `checked_in_at`.
-- [ ] Show a check-in confirmation message.
+- [x] Check-in dashboard (`/events/:id/check-in`) where the organizer enters a Ticket ID. It also shows checked-in / remaining / total counts and a ticket list.
+- [x] Verify the ticket belongs to the event, then set `checked_in_at` and `checked_in_by`.
+- [x] Show a check-in confirmation message, including the booking's attendance (e.g. "2 / 4 tickets checked in").
+- [x] Search by purchaser name or email, limited to this event.
+- [x] Each ticket has its own QR code on My Tickets. Organizers can scan it with a phone camera from the website.
 
-*Notes:* The `tickets.checked_in_at` column already exists. Still needed: routes, a controller, and a view. Only the event's organizer should be able to check people in.
+*Notes:*
+- Only the event's organizer can open the check-in pages; anyone else gets 404.
+- QR, Ticket ID and name search all go through `TicketCheckInService`. See design.md 3.9–3.12.
+- Tests: `spec/requests/check_ins_spec.rb`, `spec/services/ticket_check_in_service_spec.rb`, `spec/models/ticket_qr_credential_spec.rb`.
+- Still needed: Cucumber scenarios for check-in.
 
-### US-09: Duplicate Check-In Rejection ⬜
+### US-09: Duplicate Check-In Rejection ✅
 *2 points. Depends on US-06.*
-- [ ] Reject check-in if the ticket was already used.
-- [ ] Show an "already checked in" error.
-- [ ] Keep the original check-in timestamp.
+- [x] Reject check-in if the ticket was already used. This holds for simultaneous scans too: a single conditional `UPDATE` means only one wins (`spec/models/ticket_check_in_concurrency_spec.rb`).
+- [x] Show an "already checked in" error.
+- [x] Keep the original check-in timestamp.
 
 ### US-10: Unauthorized Access Redirect 🟡
 *2 points.*
@@ -88,7 +94,7 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 ### US-11: Organizer Dashboard 🟡
 *3 points. Builds on #21.*
 - [ ] Dashboard lists the organizer's events with title, date, status, capacity, and attendee count. The current page shows the organizer's events and their status, but not attendee counts.
-- [ ] Links to each event's details and check-in pages. Check-in depends on US-06.
+- [x] Links to each event's details and check-in pages. The **Check in** link is shown for approved events.
 - [x] Organizers can only view and edit their own events.
 
 ### US-12: Admin Dashboard 🟡
@@ -105,7 +111,7 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 - [ ] When a spot opens, the next attendee is promoted automatically and gets a Ticket ID.
 
 ### US-14 (Stretch): Organizer Analytics per Event ⬜
-*5 points. Depends on US-06.*
+*5 points. Depends on US-06 (done).* The check-in page already shows checked-in, remaining and total ticket counts.
 - [ ] Total registrations and breakdown by tier.
 - [ ] Checked-in count and check-in rate (checked in ÷ registrations × 100%).
 - [ ] Only the event's owner can see it.
@@ -125,5 +131,6 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 ## Open Items / Notes
 - **Sprint 2 owners:** Assign each story to a team member and open GitHub issues for them, as in Sprint 1.
 - **Booking cancellation** has no story yet, but US-13 needs a spot to open up. Add a story before starting US-13.
-- **Check-in by name:** US-06 says "Ticket ID or name", but its acceptance criteria only cover Ticket ID. Decide whether name search is in scope.
+- **Check-in by name:** Resolved. Search by purchaser name or email was built as a fallback to Ticket ID and QR.
+- **Check-in Cucumber scenarios:** US-06 and US-09 are covered by RSpec request, service and concurrency specs, but have no Cucumber feature yet. The Definition of Done asks for both.
 - **Story points:** The retrospective found that auth and role setup took more effort than estimated. Re-check the Sprint 2 estimates in planning.
