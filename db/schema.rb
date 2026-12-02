@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_100200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -85,6 +85,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.datetime "confirmed_at"
     t.string "stripe_checkout_session_id"
     t.string "stripe_payment_intent_id"
+    t.datetime "cancelled_at"
     t.index ["event_id"], name: "index_bookings_on_event_id"
     t.index ["status", "expires_at"], name: "index_bookings_on_status_and_expires_at"
     t.index ["stripe_checkout_session_id"], name: "index_bookings_on_stripe_checkout_session_id", unique: true
@@ -144,6 +145,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.string "qr_nonce", null: false
     t.string "qr_token_digest", null: false
     t.bigint "checked_in_by_id"
+    t.datetime "cancelled_at"
     t.index ["booking_id"], name: "index_tickets_on_booking_id"
     t.index ["checked_in_by_id"], name: "index_tickets_on_checked_in_by_id"
     t.index ["qr_nonce"], name: "index_tickets_on_qr_nonce", unique: true
@@ -166,6 +168,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
     t.check_constraint "role = ANY (ARRAY[0, 1, 2, 3])", name: "users_role_valid"
   end
 
+  create_table "waitlist_entries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "event_id", null: false
+    t.bigint "ticket_tier_id", null: false
+    t.bigint "booking_id"
+    t.integer "status", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_waitlist_entries_on_booking_id"
+    t.index ["event_id"], name: "index_waitlist_entries_on_event_id"
+    t.index ["ticket_tier_id", "created_at"], name: "index_waitlist_entries_waiting_by_tier", where: "(status = 0)"
+    t.index ["ticket_tier_id"], name: "index_waitlist_entries_on_ticket_tier_id"
+    t.index ["user_id", "ticket_tier_id"], name: "index_waitlist_entries_one_active_per_user_tier", unique: true, where: "(status = ANY (ARRAY[0, 1]))"
+    t.index ["user_id"], name: "index_waitlist_entries_on_user_id"
+    t.check_constraint "status = ANY (ARRAY[0, 1, 2, 3])", name: "waitlist_entries_status_valid"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "admin_access_requests", "users", column: "reviewed_by_id"
@@ -178,4 +197,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_120000) do
   add_foreign_key "tickets", "bookings"
   add_foreign_key "tickets", "ticket_tiers"
   add_foreign_key "tickets", "users", column: "checked_in_by_id", on_delete: :nullify
+  add_foreign_key "waitlist_entries", "bookings"
+  add_foreign_key "waitlist_entries", "events"
+  add_foreign_key "waitlist_entries", "ticket_tiers"
+  add_foreign_key "waitlist_entries", "users"
 end
