@@ -1,4 +1,4 @@
-<tr>
+<tr id="tier_row_<%= tier.id %>">
   <td><%= tier.name %></td>
   <td><%= ticket_price_label(tier) %></td>
   <td>
@@ -8,7 +8,29 @@
   </td>
   <td>
     <% if tier.sold_out? %>
-      <span class="chip chip--danger">Sold Out</span>
+      <div style="display:flex; flex-direction:column; gap:0.4rem; align-items:flex-start;">
+        <span class="chip chip--danger">Sold Out</span>
+        <% if current_user&.attendee? %>
+          <% waitlist_entry = current_user.waitlist_entries.find_by(ticket_tier: tier, status: [:waiting, :notified]) %>
+          <% if waitlist_entry&.notified? && waitlist_entry.booking %>
+            <%= link_to "Complete checkout →", booking_path(waitlist_entry.booking), class: "btn btn--primary btn--sm" %>
+          <% elsif waitlist_entry %>
+            <span class="muted small" style="font-size:0.75rem;">✓ On waitlist</span>
+            <%= button_to "Leave",
+                          waitlist_entry_path(waitlist_entry),
+                          method: :delete,
+                          class: "btn btn--ghost btn--sm",
+                          form: { data: { turbo: false } } %>
+          <% else %>
+            <%= button_to "Join waitlist",
+                          waitlist_entries_path,
+                          params: { ticket_tier_id: tier.id },
+                          method: :post,
+                          class: "btn btn--soft btn--sm",
+                          form: { data: { turbo: false } } %>
+          <% end %>
+        <% end %>
+      </div>
     <% elsif current_user&.attendee? %>
       <%= form_with url: tickets_path, data: { turbo: false } do %>
         <%= hidden_field_tag :ticket_tier_id, tier.id %>
