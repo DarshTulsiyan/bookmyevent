@@ -34,7 +34,10 @@ resources :bookings, only: %i[create show] do
   post :checkout, on: :member
   delete :cancel, on: :member
 end
-  resources :tickets, only: :create
+  resources :tickets, only: :create do
+    member { delete :cancel }
+  end
+  resources :waitlist_entries, only: %i[create destroy]
   get "/my-tickets", to: "tickets#index", as: :my_tickets
   get "/my-tickets/:id/qr", to: "tickets#qr", as: :my_ticket_qr
 
