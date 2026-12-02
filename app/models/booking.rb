@@ -221,6 +221,11 @@ class Booking < ApplicationRecord
   def handle_waitlist_on_status_change
     return unless expired? || cancelled?
 
+    # Broadcast seat count update for pre-payment cancels (reserved_quantity drops)
+    booking_items.includes(:ticket_tier).each do |item|
+      item.ticket_tier.broadcast_seat_update
+    end
+
     entry = WaitlistEntry.find_by(booking_id: id, status: :notified)
     return unless entry
 

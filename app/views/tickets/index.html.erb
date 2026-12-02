@@ -1,3 +1,4 @@
+<%= turbo_stream_from "user_#{current_user.id}_tickets" %>
 <% content_for :title, "My Tickets | BookMyEvent" %>
 <% upcoming_count = @bookings.count { |booking| booking.event.starts_at.future? } %>
 
@@ -86,47 +87,7 @@
           </summary>
           <ul class="ticket-rows">
             <% tickets.each do |ticket| %>
-              <li class="ticket-row <%= "is-cancelled" if ticket.cancelled? %>" aria-label="Ticket <%= ticket.ticket_code %>">
-                <code class="ticket-row__code"><%= ticket.ticket_code %></code>
-                <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
-                <span class="ticket-row__status"><%= check_in_status_badge(ticket) %></span>
-                <span class="ticket-row__actions">
-                  <button type="button"
-                          class="btn btn--ghost btn--sm"
-                          data-controller="clipboard"
-                          data-clipboard-text-value="<%= ticket.ticket_code %>"
-                          data-action="clipboard#copy"
-                          aria-label="Copy ticket ID <%= ticket.ticket_code %>">
-                    <%= icon(:copy, size: 13) %><span data-clipboard-target="label">Copy</span>
-                  </button>
-                  <% unless ticket.cancelled? %>
-                  <button type="button"
-                          class="btn btn--soft btn--sm"
-                          data-ticket-qr-target="ticket"
-                          data-action="ticket-qr#open"
-                          data-ticket-qr-booking-param="<%= booking.id %>"
-                          data-ticket-qr-url-param="<%= my_ticket_qr_path(ticket) %>"
-                          data-ticket-qr-code-param="<%= ticket.ticket_code %>"
-                          data-ticket-qr-tier-param="<%= ticket.ticket_tier.name %>"
-                          data-ticket-qr-status-param="<%= check_in_status_label(ticket) %>"
-                          aria-label="Show QR code for ticket <%= ticket.ticket_code %>">
-                    <%= icon(:grid, size: 13) %><span>Show QR</span>
-                  </button>
-                  <% end %>
-                  <% if ticket.cancellable? %>
-                    <%= button_to "Cancel",
-                                  cancel_ticket_path(ticket),
-                                  method: :delete,
-                                  class: "btn btn--danger btn--sm",
-                                  form: {
-                                    data: {
-                                      turbo: false,
-                                      turbo_confirm: "Cancel ticket #{ticket.ticket_code}? This cannot be undone."
-                                    }
-                                  } %>
-                  <% end %>
-                </span>
-              </li>
+              <%= render "tickets/ticket_row", ticket: ticket, booking: booking, event: event, upcoming: upcoming %>
             <% end %>
           </ul>
         </details>

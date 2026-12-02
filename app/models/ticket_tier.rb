@@ -46,6 +46,17 @@ class TicketTier < ApplicationRecord
     seats_left == 0
   end
 
+  after_update_commit :broadcast_seat_update, if: :saved_change_to_tickets_sold?
+
+  def broadcast_seat_update
+    broadcast_replace_to(
+      "event_#{event_id}_seats",
+      target:  "tier_seats_#{id}",
+      partial: "ticket_tiers/seats",
+      locals:  { tier: self }
+    )
+  end
+
 
   def price
     return @price_input if defined?(@price_input)

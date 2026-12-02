@@ -114,6 +114,12 @@
   </header>
 
   <main id="main-content" class="container main">
+    <%# Per-user channels: waitlist notifications and ticket wallet updates %>
+    <% if current_user %>
+      <%= turbo_stream_from "user_#{current_user.id}_notifications" %>
+      <%= turbo_stream_from "user_#{current_user.id}_tickets" %>
+    <% end %>
+
     <%# Always present so Turbo Stream responses can append toasts without a reload. %>
     <div id="toasts" class="toast-region" aria-live="polite">
       <%= render "shared/toast", kind: :notice, message: notice if notice.present? %>

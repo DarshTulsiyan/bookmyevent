@@ -1,11 +1,7 @@
 <tr id="tier_row_<%= tier.id %>">
   <td><%= tier.name %></td>
   <td><%= ticket_price_label(tier) %></td>
-  <td>
-    <%= tier.sold_out? ? "Sold Out" : tier.seats_left %>
-    <%= meter(tier.capacity.to_i.positive? ? (tier.tickets_sold * 100.0 / tier.capacity) : 0,
-              label: "#{tier.name} booking progress") %>
-  </td>
+  <td><%= render "ticket_tiers/seats", tier: tier %></td>
   <td>
     <% if tier.sold_out? %>
       <div style="display:flex; flex-direction:column; gap:0.4rem; align-items:flex-start;">
