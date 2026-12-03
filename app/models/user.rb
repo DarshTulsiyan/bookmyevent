@@ -8,6 +8,7 @@ class User < ApplicationRecord
 
   has_many :bookings, dependent: :restrict_with_error
   has_many :tickets, through: :bookings
+  has_many :waitlist_entries, dependent: :destroy
   has_many :reviewed_admin_access_requests,
            class_name: "AdminAccessRequest",
            foreign_key: :reviewed_by_id,

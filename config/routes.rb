@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  mount ActionCable.server => "/cable"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -34,7 +35,10 @@ resources :bookings, only: %i[create show] do
   post :checkout, on: :member
   delete :cancel, on: :member
 end
-  resources :tickets, only: :create
+  resources :tickets, only: :create do
+    member { delete :cancel }
+  end
+  resources :waitlist_entries, only: %i[create destroy]
   get "/my-tickets", to: "tickets#index", as: :my_tickets
   get "/my-tickets/:id/qr", to: "tickets#qr", as: :my_ticket_qr
 

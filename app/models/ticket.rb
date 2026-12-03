@@ -11,6 +11,21 @@ class Ticket < ApplicationRecord
 
   validate :ticket_tier_belongs_to_booking_event
 
+  scope :active, -> { where(cancelled_at: nil) }
+
+  after_update_commit :broadcast_cancelled_state, if: :saved_change_to_cancelled_at?
+
+  def broadcast_cancelled_state
+    return unless cancelled?
+
+    broadcast_replace_to(
+      "user_#{booking.user_id}_tickets",
+      target:  "ticket_row_#{id}",
+      partial: "tickets/ticket_row",
+      locals:  { ticket: self, booking: booking, event: booking.event, upcoming: booking.event.starts_at.future? }
+    )
+  end
+
   # Accepts "#00042", "00042", "42", "T42" or "TKT-42" (any case).
   TICKET_CODE_PATTERN = /\A\s*(?:#|tkt-?|t)?\s*(\d{1,18})\s*\z/i
 
@@ -38,6 +53,17 @@ class Ticket < ApplicationRecord
 
   def checked_in?
     checked_in_at.present?
+  end
+
+  def cancelled?
+    cancelled_at.present?
+  end
+
+  def cancellable?
+    !cancelled? &&
+      !checked_in? &&
+      booking.confirmed? &&
+      booking.event.starts_at.future?
   end
 
   private

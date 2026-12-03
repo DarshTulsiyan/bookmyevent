@@ -69,7 +69,7 @@
 
           <div class="event-card__body">
             <h2 class="event-card__title"><%= link_to event.title, event_path(event), class: "stretched-link" %></h2>
-            <p class="event-card__meta"><%= icon(:calendar, size: 15) %> Date: <%= l event.starts_at, format: :long %></p>
+            <p class="event-card__meta"><%= icon(:calendar, size: 15) %> Date: <%= local_time(event.starts_at) %></p>
             <p class="event-card__meta"><%= icon(:pin, size: 15) %> Venue: <%= event.venue %></p>
 
             <div class="event-card__footer">

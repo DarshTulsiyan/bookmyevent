@@ -53,7 +53,7 @@
             <div class="event-row__main">
               <%= link_to event.title, event_path(event) %>
               &mdash; <%= event_status_badge(event) %>
-              <p><%= l event.starts_at, format: :long %> &middot; <%= event.venue %></p>
+              <p><%= local_time(event.starts_at) %> &middot; <%= event.venue %></p>
             </div>
             <div class="event-row__actions">
               <% if event.approved? %>
@@ -101,7 +101,7 @@
             <div class="event-row__main">
               <%= link_to event.title, event_path(event) %>
               &mdash; <%= event_status_badge(event) %>
-              <p><%= l event.starts_at, format: :long %> &middot; <%= event.venue %></p>
+              <p><%= local_time(event.starts_at) %> &middot; <%= event.venue %></p>
             </div>
             <div class="event-row__actions">
               <% if event.approved? %>

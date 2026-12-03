@@ -1282,6 +1282,7 @@ kbd { font-family: var(--font-mono); font-size: 0.72rem; padding: 0.1rem 0.4rem;
 }
 .ticket-stub:hover { transform: translateY(-3px) rotate(-0.4deg); }
 .ticket-stub.is-past { filter: grayscale(0.85); opacity: 0.75; }
+.ticket-row.is-cancelled { opacity: 0.5; text-decoration: line-through; }
 .ticket-stub__main { padding: 1.1rem 1.2rem; display: grid; gap: 0.2rem; }
 .ticket-stub__tier { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.85; }
 .ticket-stub__event { font-size: 1.05rem; font-weight: 800; line-height: 1.25; }

@@ -1,3 +1,4 @@
+<%= turbo_stream_from "user_#{current_user.id}_tickets" %>
 <% content_for :title, "My Tickets | BookMyEvent" %>
 <% upcoming_count = @bookings.count { |booking| booking.event.starts_at.future? } %>
 
@@ -8,6 +9,9 @@
     <% @pending_bookings.each do |booking| %>
       <p>
         <%= booking.event.title %>
+        <% if WaitlistEntry.find_by(booking: booking, status: :notified) %>
+          <span class="chip chip--success">Waitlist seat — act fast!</span>
+        <% end %>
         —
         <%= link_to "Open booking ##{booking.id}",
                     booking_path(booking) %>
@@ -21,13 +25,16 @@
     <div>
       <span class="eyebrow"><%= icon(:ticket, size: 14) %> Wallet</span>
       <h1>My Tickets</h1>
-      <p><%= pluralize(@bookings.sum { |booking| booking.tickets.size }, "ticket") %> across <%= pluralize(@bookings.size, "booking") %></p>
+      <p><%= pluralize(@bookings.sum { |booking| booking.tickets.size }, "ticket") %> across <%= pluralize(@bookings.size + @cancelled_bookings.size, "booking") %></p>
     </div>
     <% if @bookings.any? %>
       <div class="segmented" role="group" aria-label="Filter bookings">
-        <button type="button" aria-pressed="true" data-filter-target="button" data-filter-value-param="all" data-action="filter#select">All <span class="count"><%= @bookings.size %></span></button>
+        <button type="button" aria-pressed="true" data-filter-target="button" data-filter-value-param="all" data-action="filter#select">All <span class="count"><%= @bookings.size + @cancelled_bookings.size %></span></button>
         <button type="button" aria-pressed="false" data-filter-target="button" data-filter-value-param="upcoming" data-action="filter#select">Upcoming <span class="count"><%= upcoming_count %></span></button>
         <button type="button" aria-pressed="false" data-filter-target="button" data-filter-value-param="past" data-action="filter#select">Past <span class="count"><%= @bookings.size - upcoming_count %></span></button>
+        <% if @cancelled_bookings.any? %>
+          <button type="button" aria-pressed="false" data-filter-target="button" data-filter-value-param="cancelled" data-action="filter#select">Cancelled <span class="count"><%= @cancelled_bookings.size %></span></button>
+        <% end %>
       </div>
     <% end %>
   </div>
@@ -56,7 +63,7 @@
           <div class="ticket-stub__main">
             <span class="ticket-stub__tier"><%= tier_summary.join(" · ") %></span>
             <h2 class="ticket-stub__event" id="booking-<%= booking.id %>"><%= event.title %></h2>
-            <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= l event.starts_at, format: :long %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
+            <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= local_time(event.starts_at) %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
             <span class="ticket-stub__date">Booking #<%= booking.id %></span>
             <div class="booking-pass__progress">
               <span class="booking-pass__bar" role="progressbar" aria-label="Tickets checked in" aria-valuenow="<%= checked_in_count %>" aria-valuemin="0" aria-valuemax="<%= tickets.size %>"><span style="width: <%= percent %>%"></span></span>
@@ -83,33 +90,7 @@
           </summary>
           <ul class="ticket-rows">
             <% tickets.each do |ticket| %>
-              <li class="ticket-row" aria-label="Ticket <%= ticket.ticket_code %>">
-                <code class="ticket-row__code"><%= ticket.ticket_code %></code>
-                <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
-                <span class="ticket-row__status"><%= check_in_status_badge(ticket) %></span>
-                <span class="ticket-row__actions">
-                  <button type="button"
-                          class="btn btn--ghost btn--sm"
-                          data-controller="clipboard"
-                          data-clipboard-text-value="<%= ticket.ticket_code %>"
-                          data-action="clipboard#copy"
-                          aria-label="Copy ticket ID <%= ticket.ticket_code %>">
-                    <%= icon(:copy, size: 13) %><span data-clipboard-target="label">Copy</span>
-                  </button>
-                  <button type="button"
-                          class="btn btn--soft btn--sm"
-                          data-ticket-qr-target="ticket"
-                          data-action="ticket-qr#open"
-                          data-ticket-qr-booking-param="<%= booking.id %>"
-                          data-ticket-qr-url-param="<%= my_ticket_qr_path(ticket) %>"
-                          data-ticket-qr-code-param="<%= ticket.ticket_code %>"
-                          data-ticket-qr-tier-param="<%= ticket.ticket_tier.name %>"
-                          data-ticket-qr-status-param="<%= check_in_status_label(ticket) %>"
-                          aria-label="Show QR code for ticket <%= ticket.ticket_code %>">
-                    <%= icon(:grid, size: 13) %><span>Show QR</span>
-                  </button>
-                </span>
-              </li>
+              <%= render "tickets/ticket_row", ticket: ticket, booking: booking, event: event, upcoming: upcoming %>
             <% end %>
           </ul>
         </details>
@@ -119,6 +100,43 @@
   <% end %>
 
   <p><%= link_to events_path, class: "back-link" do %><%= icon(:arrow_left, size: 15) %> Browse events<% end %></p>
+
+
+  <%# Cancelled bookings section %>
+  <% @cancelled_bookings.each do |booking| %>
+    <% event = booking.event %>
+    <% tickets = booking.tickets.sort_by(&:id) %>
+    <% tier_summary = tickets.group_by { |t| t.ticket_tier.name }.map { |name, list| "#{list.size} × #{name.upcase}" } %>
+    <section class="booking-block" aria-labelledby="booking-cancelled-<%= booking.id %>" data-filter-target="item" data-filter-keys="all cancelled">
+      <article class="ticket-stub booking-pass is-past" style="opacity: 0.55;">
+        <div class="ticket-stub__main">
+          <span class="ticket-stub__tier"><%= tier_summary.join(" · ") %> &middot; <span class="badge badge--error" style="font-size:0.7rem;">Cancelled</span></span>
+          <h2 class="ticket-stub__event" id="booking-cancelled-<%= booking.id %>"><%= event.title %></h2>
+          <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= local_time(event.starts_at) %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
+          <span class="ticket-stub__date">Booking #<%= booking.id %></span>
+        </div>
+        <div class="ticket-stub__side">
+          <span class="ticket-stub__label">Tickets</span>
+          <strong class="ticket-stub__code booking-pass__count"><%= tickets.size %></strong>
+        </div>
+      </article>
+      <details class="ticket-list is-past">
+        <summary>
+          <span><%= icon(:list, size: 15) %> <%= pluralize(tickets.size, "ticket") %></span>
+          <span class="muted small">Cancelled ticket IDs</span>
+        </summary>
+        <ul class="ticket-rows">
+          <% tickets.each do |ticket| %>
+            <li class="ticket-row is-cancelled" style="opacity: 0.7;">
+              <span class="ticket-row__id">#<%= ticket.ticket_code %></span>
+              <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
+              <span class="badge badge--error">Cancelled</span>
+            </li>
+          <% end %>
+        </ul>
+      </details>
+    </section>
+  <% end %>
 
   <%# One shared viewer; QR images load only when a ticket is opened. %>
   <dialog class="dialog qr-zoom" aria-labelledby="qr-zoom-title" data-ticket-qr-target="dialog" data-action="click->ticket-qr#backdropClose">
