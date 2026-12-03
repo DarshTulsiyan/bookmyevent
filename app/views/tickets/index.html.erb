@@ -123,20 +123,26 @@
           <p class="booking-pass__booking-id muted small">Booking #<%= booking.id %></p>
         </div>
       </article>
-      <details class="ticket-list is-past">
-        <summary>
-          <span class="ticket-list__count"><%= icon(:list, size: 14) %> <%= pluralize(tickets.size, "ticket") %></span>
-        </summary>
-        <ul class="ticket-rows">
-          <% tickets.each do |ticket| %>
-            <li class="ticket-row is-cancelled">
-              <span class="ticket-row__id">#<%= ticket.ticket_code %></span>
-              <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
-              <span class="badge badge--error">Cancelled</span>
-            </li>
-          <% end %>
-        </ul>
-      </details>
+      <% if tickets.any? %>
+        <details class="ticket-list is-past">
+          <summary>
+            <span class="ticket-list__count"><%= icon(:list, size: 14) %> <%= pluralize(tickets.size, "ticket") %></span>
+          </summary>
+          <ul class="ticket-rows">
+            <% tickets.each do |ticket| %>
+              <li class="ticket-row is-cancelled">
+                <span class="ticket-row__id">#<%= ticket.ticket_code %></span>
+                <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
+                <span class="badge badge--error">Cancelled</span>
+              </li>
+            <% end %>
+          </ul>
+        </details>
+      <% else %>
+        <div class="ticket-list is-past" style="padding: 0.75rem 1rem;">
+          <p class="muted small">Payment was not completed &mdash; no tickets were issued.</p>
+        </div>
+      <% end %>
     </section>
   <% end %>
 
