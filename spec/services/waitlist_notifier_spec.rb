@@ -52,7 +52,7 @@ RSpec.describe WaitlistNotifier do
     it "creates a pending_payment booking without a ticket" do
       expect { WaitlistNotifier.call(tier) }
         .to change { waiter.bookings.pending_payment.count }.by(1)
-        .and not_change { waiter.tickets.count }
+        .and(change { waiter.tickets.count }.by(0))
     end
 
     it "sets the booking total to the tier price" do

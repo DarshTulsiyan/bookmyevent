@@ -67,7 +67,7 @@ RSpec.describe TicketCanceller do
       end
 
       it "raises NotCancellable if event has started" do
-        event.update!(starts_at: 1.hour.ago)
+        event.update_column(:starts_at, 1.hour.ago)
         expect { TicketCanceller.new(ticket).call }
           .to raise_error(TicketCanceller::NotCancellable, /already started/)
       end
@@ -107,6 +107,7 @@ RSpec.describe TicketCanceller do
       end
 
       it "issues a Stripe refund before mutating the DB" do
+        allow(ENV).to receive(:fetch).with("STRIPE_SECRET_KEY").and_return("sk_test_fake")
         fake_refunds = instance_double(Stripe::RefundService)
         allow(fake_refunds).to receive(:create)
 
@@ -125,6 +126,7 @@ RSpec.describe TicketCanceller do
       end
 
       it "does not cancel if Stripe refund fails" do
+        allow(ENV).to receive(:fetch).with("STRIPE_SECRET_KEY").and_return("sk_test_fake")
         fake_refunds = instance_double(Stripe::RefundService)
         allow(fake_refunds).to receive(:create).and_raise(Stripe::StripeError.new("network error"))
 

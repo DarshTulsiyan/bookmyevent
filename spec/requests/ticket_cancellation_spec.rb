@@ -81,7 +81,7 @@ RSpec.describe "Ticket cancellation", type: :request do
   end
 
   it "rejects cancellation when event has started" do
-    event.update!(starts_at: 1.hour.ago)
+    event.update_column(:starts_at, 1.hour.ago)
     ticket
     log_in(attendee)
     delete cancel_ticket_path(ticket)
