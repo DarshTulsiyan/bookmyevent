@@ -17,6 +17,7 @@ class TicketsController < ApplicationController
     @cancelled_bookings = current_user.bookings
                                       .cancelled
                                       .joins(:tickets)
+                                      .distinct
                                       .includes(:event, tickets: :ticket_tier)
                                       .order(created_at: :desc, id: :desc)
   end
