@@ -37,7 +37,7 @@ RSpec.describe WaitlistEntry, type: :model do
       user2 = create(:user)
       e2 = WaitlistEntry.create!(user: user2, event: event, ticket_tier: tier, status: :waiting, created_at: 1.hour.ago)
 
-      expect(WaitlistEntry.waiting_fifo.to_a).to eq([e1, e2])
+      expect(WaitlistEntry.waiting_fifo.to_a).to eq([ e1, e2 ])
     end
 
     it "excludes non-waiting entries" do
