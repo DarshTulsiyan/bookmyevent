@@ -106,43 +106,35 @@
   <% @cancelled_bookings.each do |booking| %>
     <% event = booking.event %>
     <% tickets = booking.tickets.sort_by(&:id) %>
-    <section class="booking-block booking-block--cancelled" aria-labelledby="booking-<%= booking.id %>" data-filter-target="item" data-filter-keys="cancelled">
-      <article class="ticket-stub booking-pass is-past" style="opacity: 0.6;">
-        <div class="booking-pass__body">
-          <p class="booking-pass__tiers muted small">
-            <% booking.booking_items.includes(:ticket_tier).each do |item| %>
-              <%= item.quantity %> &times; <%= item.ticket_tier.name.upcase %>
-            <% end %>
-            &middot; <span class="badge badge--error">Cancelled</span>
-          </p>
-          <h2 class="booking-pass__title" id="booking-<%= booking.id %>"><%= event.title %></h2>
-          <p class="booking-pass__meta">
-            <%= icon(:calendar, size: 13) %> <%= local_time(event.starts_at) %> &middot;
-            <%= icon(:pin, size: 13) %> <%= event.venue %>
-          </p>
-          <p class="booking-pass__booking-id muted small">Booking #<%= booking.id %></p>
+    <% tier_summary = tickets.group_by { |t| t.ticket_tier.name }.map { |name, list| "#{list.size} Ã #{name.upcase}" } %>
+    <section class="booking-block" aria-labelledby="booking-cancelled-<%= booking.id %>" data-filter-target="item" data-filter-keys="cancelled">
+      <article class="ticket-stub booking-pass is-past" style="opacity: 0.55;">
+        <div class="ticket-stub__main">
+          <span class="ticket-stub__tier"><%= tier_summary.join(" Â· ") %> &middot; <span class="badge badge--error" style="font-size:0.7rem;">Cancelled</span></span>
+          <h2 class="ticket-stub__event" id="booking-cancelled-<%= booking.id %>"><%= event.title %></h2>
+          <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= local_time(event.starts_at) %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
+          <span class="ticket-stub__date">Booking #<%= booking.id %></span>
+        </div>
+        <div class="ticket-stub__side">
+          <span class="ticket-stub__label">Tickets</span>
+          <strong class="ticket-stub__code booking-pass__count"><%= tickets.size %></strong>
         </div>
       </article>
-      <% if tickets.any? %>
-        <details class="ticket-list is-past">
-          <summary>
-            <span class="ticket-list__count"><%= icon(:list, size: 14) %> <%= pluralize(tickets.size, "ticket") %></span>
-          </summary>
-          <ul class="ticket-rows">
-            <% tickets.each do |ticket| %>
-              <li class="ticket-row is-cancelled">
-                <span class="ticket-row__id">#<%= ticket.ticket_code %></span>
-                <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
-                <span class="badge badge--error">Cancelled</span>
-              </li>
-            <% end %>
-          </ul>
-        </details>
-      <% else %>
-        <div class="ticket-list is-past" style="padding: 0.75rem 1rem;">
-          <p class="muted small">Payment was not completed &mdash; no tickets were issued.</p>
-        </div>
-      <% end %>
+      <details class="ticket-list is-past">
+        <summary>
+          <span><%= icon(:list, size: 15) %> <%= pluralize(tickets.size, "ticket") %></span>
+          <span class="muted small">Cancelled ticket IDs</span>
+        </summary>
+        <ul class="ticket-rows">
+          <% tickets.each do |ticket| %>
+            <li class="ticket-row is-cancelled" style="opacity: 0.7;">
+              <span class="ticket-row__id">#<%= ticket.ticket_code %></span>
+              <span class="ticket-row__tier"><%= ticket.ticket_tier.name %></span>
+              <span class="badge badge--error">Cancelled</span>
+            </li>
+          <% end %>
+        </ul>
+      </details>
     </section>
   <% end %>
 
