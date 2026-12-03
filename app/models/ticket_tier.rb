@@ -43,7 +43,7 @@ class TicketTier < ApplicationRecord
   end
 
   def sold_out?
-    seats_left == 0
+    seats_left <= 0
   end
 
   after_update_commit :broadcast_seat_update, if: :saved_change_to_tickets_sold?

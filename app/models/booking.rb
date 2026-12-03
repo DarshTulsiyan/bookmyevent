@@ -12,6 +12,16 @@ class Booking < ApplicationRecord
 
   after_update_commit :handle_waitlist_on_status_change, if: :saved_change_to_status?
 
+  # Broadcast live seat count update whenever reserved_quantity changes:
+  # - when a pending_payment booking is confirmed, expired or cancelled
+  #   (tickets_sold handles the confirmed case via TicketTier, but expiry/cancel
+  #    need this because reserved_quantity drops without touching tickets_sold)
+  after_update_commit :broadcast_tier_seat_updates, if: :saved_change_to_status?
+
+  # Also broadcast when a NEW pending_payment booking is created so viewers
+  # immediately see the reserved seat disappear from the available count.
+  after_create_commit :broadcast_tier_seat_updates, if: :pending_payment?
+
   has_many :booking_items, dependent: :restrict_with_error
 
 
@@ -218,6 +228,12 @@ class Booking < ApplicationRecord
 
   # When a waitlist-originated booking expires or is cancelled without payment,
   # abandon the waitlist entry and re-trigger promotion for the next person.
+  def broadcast_tier_seat_updates
+    booking_items.includes(:ticket_tier).each do |item|
+      item.ticket_tier.broadcast_seat_update
+    end
+  end
+
   def handle_waitlist_on_status_change
     return unless expired? || cancelled?
 
