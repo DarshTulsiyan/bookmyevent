@@ -52,7 +52,8 @@ end
 
 Then("the public event shows its title, date, venue, and seats left") do
   expect(page).to have_link(@public_event.title, href: event_path(@public_event))
-  expect(page).to have_content(I18n.l(@public_event.starts_at, format: :long))
+  # local_time helper renders a <time> element; the UTC fallback text is used in tests
+  expect(page).to have_content(@public_event.starts_at.strftime("%B %-d, %Y at %-I:%M %p UTC"))
   expect(page).to have_content(@public_event.venue)
   expect(page).to have_content("Seats left: 12")
 end
