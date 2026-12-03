@@ -20,6 +20,55 @@ RSpec.describe EventsHelper, type: :helper do
   end
 end
 
+RSpec.describe CheckInsHelper, type: :helper do
+  let(:booking) { instance_double("Booking", confirmed?: true, event_id: 1) }
+  let(:tier)    { instance_double("TicketTier", event_id: 1, name: "General") }
+
+  def build_ticket(cancelled_at: nil, checked_in_at: nil)
+    instance_double("Ticket",
+      cancelled_at: cancelled_at,
+      cancelled?:   cancelled_at.present?,
+      checked_in?:  checked_in_at.present?,
+      booking:      booking)
+  end
+
+  it "shows Cancelled badge for a cancelled ticket" do
+    ticket = build_ticket(cancelled_at: Time.current)
+    expect(helper.check_in_status_badge(ticket)).to include("Cancelled")
+  end
+
+  it "shows Checked In badge for a checked-in ticket" do
+    ticket = build_ticket(checked_in_at: Time.current)
+    expect(helper.check_in_status_badge(ticket)).to include("Checked In")
+  end
+
+  it "shows Not valid badge when booking is not confirmed" do
+    allow(booking).to receive(:confirmed?).and_return(false)
+    ticket = build_ticket
+    expect(helper.check_in_status_badge(ticket)).to include("Not valid")
+  end
+
+  it "shows Not Checked In badge for an active ticket" do
+    ticket = build_ticket
+    expect(helper.check_in_status_badge(ticket)).to include("Not Checked In")
+  end
+
+  it "returns Cancelled label for a cancelled ticket" do
+    ticket = build_ticket(cancelled_at: Time.current)
+    expect(helper.check_in_status_label(ticket)).to eq("Cancelled")
+  end
+
+  it "returns Checked In label for a checked-in ticket" do
+    ticket = build_ticket(checked_in_at: Time.current)
+    expect(helper.check_in_status_label(ticket)).to eq("Checked In")
+  end
+
+  it "returns Not Checked In label for an active ticket" do
+    ticket = build_ticket
+    expect(helper.check_in_status_label(ticket)).to eq("Not Checked In")
+  end
+end
+
 RSpec.describe ApplicationHelper, type: :helper do
   it "renders a navigation link without an optional icon" do
     allow(helper).to receive(:current_page?).and_return(false)

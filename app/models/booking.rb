@@ -6,8 +6,24 @@ class Booking < ApplicationRecord
   belongs_to :event
 
   has_many :tickets, dependent: :restrict_with_error
+  has_many :active_tickets, -> { where(cancelled_at: nil) },
+           class_name: "Ticket",
+           inverse_of: :booking
+
+  after_update_commit :handle_waitlist_on_status_change, if: :saved_change_to_status?
+
+  # Broadcast live seat count update whenever reserved_quantity changes:
+  # - when a pending_payment booking is confirmed, expired or cancelled
+  #   (tickets_sold handles the confirmed case via TicketTier, but expiry/cancel
+  #    need this because reserved_quantity drops without touching tickets_sold)
+  after_update_commit :broadcast_tier_seat_updates, if: :saved_change_to_status?
+
+  # Also broadcast when a NEW pending_payment booking is created so viewers
+  # immediately see the reserved seat disappear from the available count.
+  after_create_commit :broadcast_tier_seat_updates, if: :pending_payment?
 
   has_many :booking_items, dependent: :restrict_with_error
+
 
   enum :status, {
     pending_payment: "pending_payment",
@@ -22,7 +38,7 @@ class Booking < ApplicationRecord
               greater_than_or_equal_to: 0
             }
 
-  validates :currency, inclusion: { in: ["usd"] }
+  validates :currency, inclusion: { in: [ "usd" ] }
 
   validates :expires_at, presence: true, if: :pending_payment?
 
@@ -195,11 +211,47 @@ class Booking < ApplicationRecord
           confirmed_at: Time.current,
           stripe_payment_intent_id: session.payment_intent
         )
+
+        # If this booking originated from a waitlist reservation, mark it converted
+        WaitlistEntry.find_by(booking_id: id, status: :notified)
+                     &.update!(status: :converted)
       elsif session.status == "expired"
         update!(status: :expired)
       else
         raise InvalidRequest, "Stripe checkout is not paid or expired"
       end
+    end
+  end
+
+
+  private
+
+  # When a waitlist-originated booking expires or is cancelled without payment,
+  # abandon the waitlist entry and re-trigger promotion for the next person.
+  def broadcast_tier_seat_updates
+    booking_items.includes(:ticket_tier).each do |item|
+      item.ticket_tier.broadcast_seat_update
+    rescue StandardError => e
+      Rails.logger.warn("broadcast_tier_seat_updates failed: #{e.message}")
+    end
+  end
+
+  def handle_waitlist_on_status_change
+    return unless expired? || cancelled?
+
+    # Broadcast seat count update for pre-payment cancels (reserved_quantity drops)
+    booking_items.includes(:ticket_tier).each do |item|
+      item.ticket_tier.broadcast_seat_update
+    end
+
+    entry = WaitlistEntry.find_by(booking_id: id, status: :notified)
+    return unless entry
+
+    entry.update!(status: :abandoned)
+
+    # Re-promote next person in queue for each affected tier
+    booking_items.includes(:ticket_tier).each do |item|
+      WaitlistNotifier.call(item.ticket_tier)
     end
   end
 end

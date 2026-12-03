@@ -1,0 +1,61 @@
+<% content_for :title, "Search attendees | Check-In | BookMyEvent" %>
+
+<%= render "check_ins/header", event: @event, back_to_check_in: true %>
+
+<% if @result %>
+  <%= render "check_ins/result", result: @result, event: @event %>
+<% end %>
+
+<section class="card" aria-labelledby="search-heading">
+  <h2 id="search-heading" class="card__title"><%= icon(:search) %> Search attendee</h2>
+  <%= render "check_ins/search_form", event: @event, query: @query %>
+</section>
+
+<% if @ticket_not_found %>
+  <div class="empty-state"><p>No ticket with that ID for this event.</p></div>
+<% elsif @query_too_short %>
+  <div class="empty-state"><p>Enter at least 2 characters to search by name or email.</p></div>
+<% elsif @results %>
+  <% if @results.empty? %>
+    <div class="empty-state"><p>No attendees for this event match &ldquo;<%= @query %>&rdquo;.</p></div>
+  <% else %>
+    <% @results.each do |user, bookings| %>
+      <section class="card checkin-attendee" aria-label="<%= user.name %>">
+        <div class="cell-user">
+          <%= avatar(user.name) %>
+          <div>
+            <strong><%= user.name %></strong>
+            <span class="cell-sub"><%= user.email %></span>
+          </div>
+        </div>
+
+        <% bookings.each do |booking| %>
+          <% tickets = booking.tickets.sort_by(&:id) %>
+          <div class="checkin-booking">
+            <h3>
+              Booking #<%= booking.id %>
+              <span class="chip"><%= tickets.count(&:checked_in?) %> / <%= tickets.size %> checked in</span>
+            </h3>
+            <ul class="checkin-ticket-list">
+              <% tickets.each do |ticket| %>
+                <li>
+                  <code><%= ticket.ticket_code %></code>
+                  <span><%= ticket.ticket_tier.name %></span>
+                  <%= check_in_status_badge(ticket) %>
+                  <% if !ticket.checked_in? && check_in_available?(@event) %>
+                    <%= button_to "Check In",
+                                  event_check_in_ticket_path(@event, ticket.id),
+                                  method: :post,
+                                  params: { return_to: "search", q: @query },
+                                  class: "btn btn--primary btn--sm",
+                                  aria: { label: "Check in ticket #{ticket.ticket_code}" } %>
+                  <% end %>
+                </li>
+              <% end %>
+            </ul>
+          </div>
+        <% end %>
+      </section>
+    <% end %>
+  <% end %>
+<% end %>

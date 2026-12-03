@@ -31,6 +31,15 @@ module EventsHelper
     "#{number_to_currency(BigDecimal(tier.price_cents.to_s) / 100)} USD"
   end
 
+  # A stable accent hue per booking, so bookings for the same event still look
+  # different on My Tickets. Pass the previous booking's hue as `avoid` to
+  # make sure neighbours never share a colour.
+  def booking_hue(booking, avoid: nil)
+    index = booking.id.to_i % EVENT_HUES.size
+    hue = EVENT_HUES[index]
+    hue == avoid ? EVENT_HUES[(index + 1) % EVENT_HUES.size] : hue
+  end
+
   def event_date_tile(event, css: nil)
     tag.div(class: [ "date-tile", css ].compact.join(" "), aria: { hidden: true }) do
       safe_join([

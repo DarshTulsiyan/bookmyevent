@@ -11,8 +11,11 @@ BookMyEvent is an event booking application built with Ruby on Rails. Organizers
 - Browse approved upcoming events and view available seats.
 - Book multiple tickets across available tiers in one booking.
 - View personal bookings and individual Ticket IDs on the My Tickets page.
+- Show a separate QR code and check-in status for every ticket, so tickets in one booking can be handed to different people.
+- Check in attendees as an organizer by scanning QR codes with a phone camera, entering a Ticket ID, or searching the purchaser's name or email.
 - Display sold-out tiers and prevent bookings beyond capacity.
 - Show validation errors and booking feedback.
+- Provide a development sudo account for accessing all three role workspaces.
 
 ## Requirements
 
@@ -72,13 +75,15 @@ Connection settings are in `config/database.yml`. For a different development se
 
 ### 5. Set up admin access
 
-The development seed provisions a local admin account:
+The development seed provisions the local admin and sudo accounts:
 
 ```bash
 bin/rails db:seed
 ```
 
-Obtain admin access details privately from the project maintainer. Public signup only creates attendee or organizer accounts. The development seed does not create admins in production.
+Obtain the seeded login details privately from the project maintainer. Public signup only creates attendee or organizer accounts. These default local accounts are not provisioned in production.
+
+The local sudo account can open attendee, organizer, and admin workspaces. Organizer event management remains scoped to events owned by that account. Its development-only credentials are not used in production.
 
 ## Running the Application
 
@@ -95,6 +100,12 @@ Open [http://localhost:3000](http://localhost:3000) in a browser. Press `Ctrl+C`
 - **Organizers:** Create an event, add ticket tiers on its edit page, and wait for admin approval.
 - **Admins:** Open the Admin dashboard to review pending events and approve or reject them.
 - **Attendees:** Browse Events, select ticket quantities, and book. View the resulting bookings and Ticket IDs under My Tickets.
+
+### Attendee check-in
+
+Each ticket has its own static QR code holding an opaque random credential (no IDs or personal data). Only a SHA-256 digest of it is stored. The credential is an HMAC keyed from `SECRET_KEY_BASE`, so rotating that key changes every ticket's QR code.
+
+Organizers open **Check In Attendees** from an approved event (`/events/:id/check-in`). Only the event's organizer can open it. Every admission goes through `TicketCheckInService`, which checks in one ticket at most once, atomically. The phone camera scanner needs HTTPS (or `localhost`). The check-in endpoints are rate limited with Rails `rate_limit`. In production that uses `config.cache_store`, which is in-memory and per-process, so use a shared cache store if you run several processes.
 
 Only approved upcoming events appear in public listings. Full tiers show **Sold Out**. If seats sell out before a booking is submitted, the app displays an error without creating a partial booking.
 
@@ -119,7 +130,7 @@ bundle exec cucumber features/event_approval.feature
 bundle exec cucumber features/sold_out.feature
 ```
 
-Tests cover authentication, permissions, event management, approval decisions, ticket tiers, bookings, sold-out behavior, and concurrent booking requests.
+Tests cover authentication, permissions, event management, approval decisions, ticket tiers, bookings, sold-out behavior, concurrent booking requests, and ticket check-in (QR, Ticket ID, attendee search, cross-event authorization, and simultaneous duplicate scans).
 
 SimpleCov is included as a dependency, but coverage reporting is not currently configured.
 

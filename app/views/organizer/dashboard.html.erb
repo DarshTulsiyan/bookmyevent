@@ -1,0 +1,128 @@
+
+<div class="page-container">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">Organizer workspace</span>
+      <h1>Sales Dashboard</h1>
+      <p>Track confirmed revenue, ticket sales, and reserved seats.</p>
+    </div>
+  </div>
+
+  <!-- Overall sales summary -->
+  <div class="stat-grid">
+    <div class="stat-card stat-card--success">
+      <dl>
+        <dt>Confirmed Revenue</dt>
+        <dd><%= number_to_currency(@confirmed_revenue / 100.0) %></dd>
+      </dl>
+    </div>
+
+    <div class="stat-card stat-card--info">
+      <dl>
+        <dt>Tickets Sold</dt>
+        <dd><%= @tickets_sold %></dd>
+      </dl>
+    </div>
+
+    <div class="stat-card stat-card--warning">
+      <dl>
+        <dt>Reserved Seats</dt>
+        <dd><%= @reserved_seats %></dd>
+      </dl>
+    </div>
+  </div>
+
+  <!-- Events and their sales -->
+  <% if @events.any? %>
+    <div class="sales-event-list">
+      <% @events.each do |event| %>
+        <section class="card sales-event">
+
+          <div class="sales-event__head">
+            <div>
+              <h2><%= event.title %></h2>
+              <p class="muted">
+                Status: <strong><%= event.status.humanize %></strong>
+              </p>
+            </div>
+
+            <div class="sales-event__actions">
+              <%= link_to "View Event",
+                          event_path(event),
+                          class: "btn btn--ghost btn--sm" %>
+
+              <%= link_to "Manage Event",
+                          edit_event_path(event),
+                          class: "btn btn--primary btn--sm" %>
+            </div>
+          </div>
+
+          <h3 class="sales-event__section-title">
+            Sales by Ticket Tier
+          </h3>
+
+          <% if event.ticket_tiers.any? %>
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>Ticket Tier</th>
+                    <th>Tickets Sold</th>
+                    <th>Revenue</th>
+                    <th>Reserved Seats</th>
+                    <th>Available Seats</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <% event.ticket_tiers.each do |tier| %>
+                    <tr>
+                      <td>
+                        <strong><%= tier.name %></strong>
+                      </td>
+
+                      <td>
+                        <%= @sales_by_tier.fetch(tier.id, 0) %>
+                      </td>
+
+                      <td>
+                        <strong>
+                          <%= number_to_currency(
+                            @revenue_by_tier.fetch(tier.id, 0) / 100.0
+                          ) %>
+                        </strong>
+                      </td>
+
+                      <td>
+                        <%= @reserved_by_tier.fetch(tier.id, 0) %>
+                      </td>
+
+                      <td>
+                        <%= tier.capacity - tier.tickets_sold - @reserved_by_tier.fetch(tier.id, 0) %>
+                      </td>
+                    </tr>
+                  <% end %>
+                </tbody>
+              </table>
+            </div>
+          <% else %>
+            <p class="muted">
+              No ticket tiers have been created yet.
+            </p>
+          <% end %>
+
+        </section>
+      <% end %>
+    </div>
+
+  <% else %>
+    <div class="empty-state">
+      <h2>No events yet</h2>
+      <p>Create your first event to start tracking sales.</p>
+
+      <%= link_to "Create Event",
+                  new_event_path,
+                  class: "btn btn--primary" %>
+    </div>
+  <% end %>
+</div>

@@ -1,7 +1,6 @@
 require "rails_helper"
 
 RSpec.describe Event, type: :model do
-
 describe "editing reviewed ticket prices" do
   %i[draft rejected].each do |event_status|
     it "allows tier editing for #{event_status} events" do

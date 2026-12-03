@@ -1,0 +1,103 @@
+<% content_for :title, "Check-In: #{@event.title} | BookMyEvent" %>
+
+<div data-controller="checkin-scanner"
+     data-checkin-scanner-url-value="<%= event_check_in_qr_path(@event) %>"
+     data-checkin-scanner-status-url-value="<%= event_check_in_status_path(@event) %>"
+     data-checkin-scanner-cursor-value="<%= @status_cursor.iso8601(6) %>">
+  <%= render "check_ins/header", event: @event %>
+
+  <section aria-labelledby="attendance-heading">
+    <h2 id="attendance-heading" class="checkin-headline">
+      <span data-checkin-scanner-target="checkedIn"><%= @stats[:checked_in] %></span>
+      /
+      <span data-checkin-scanner-target="total"><%= @stats[:total] %></span>
+      Checked In
+    </h2>
+    <dl class="stat-grid">
+      <div class="stat-card stat-card--success">
+        <span class="stat-card__icon"><%= icon(:check) %></span>
+        <dt>Checked In</dt>
+        <dd data-checkin-scanner-target="checkedIn"><%= @stats[:checked_in] %></dd>
+      </div>
+      <div class="stat-card stat-card--warning">
+        <span class="stat-card__icon"><%= icon(:clock) %></span>
+        <dt>Remaining</dt>
+        <dd data-checkin-scanner-target="remaining"><%= @stats[:remaining] %></dd>
+      </div>
+      <div class="stat-card stat-card--info">
+        <span class="stat-card__icon"><%= icon(:ticket) %></span>
+        <dt>Total Tickets</dt>
+        <dd data-checkin-scanner-target="total"><%= @stats[:total] %></dd>
+      </div>
+    </dl>
+  </section>
+
+  <div class="checkin-grid">
+    <section class="card" aria-labelledby="scan-heading">
+      <h2 id="scan-heading" class="card__title"><%= icon(:eye) %> Scan QR</h2>
+      <p class="muted small">The rear camera starts automatically and keeps scanning &mdash; just hold each ticket QR up to it. Camera only, no microphone. Requires HTTPS.</p>
+
+      <div id="qr-reader" class="qr-reader" data-checkin-scanner-target="reader">
+        <span class="qr-reader__placeholder">Camera preview</span>
+      </div>
+
+      <p class="muted small" data-checkin-scanner-target="message" aria-live="polite"></p>
+
+      <div class="form-actions">
+        <%# Only shown if the camera could not start on its own (e.g. permission denied). %>
+        <button type="button" class="btn btn--primary" data-checkin-scanner-target="start" data-action="checkin-scanner#start" hidden>
+          <%= icon(:eye, size: 16) %> Start scanning
+        </button>
+        <button type="button" class="btn btn--ghost" data-checkin-scanner-target="stop" data-action="checkin-scanner#stop" hidden>
+          Pause camera
+        </button>
+      </div>
+
+      <div data-checkin-scanner-target="result" aria-live="assertive"></div>
+    </section>
+
+    <section class="card" aria-labelledby="manual-heading">
+      <h2 id="manual-heading" class="card__title"><%= icon(:search) %> Enter / Search Ticket</h2>
+      <p class="muted small">Enter a Ticket ID, or search the purchaser's name or email. You confirm before anything is checked in.</p>
+      <%= render "check_ins/search_form", event: @event %>
+    </section>
+  </div>
+
+  <section class="card card--flush" aria-labelledby="ticket-list-heading">
+    <div class="card__head" style="padding: 1.25rem 1.5rem 0">
+      <h2 id="ticket-list-heading">Tickets</h2>
+      <% if @stats[:total] > @tickets.size %>
+        <span class="muted small">Showing first <%= @tickets.size %> of <%= @stats[:total] %>. Use search to find others.</span>
+      <% end %>
+    </div>
+
+    <% if @tickets.any? %>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Ticket</th>
+              <th scope="col">Type</th>
+              <th scope="col">Purchaser</th>
+              <th scope="col">Status</th>
+              <th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @tickets.each do |ticket| %>
+              <tr data-checkin-ticket-id="<%= ticket.id %>"<% if ticket.checked_in? %> data-checked-in="true"<% end %>>
+                <td><code><%= ticket.ticket_code %></code></td>
+                <td><%= ticket.ticket_tier.name %></td>
+                <td><%= ticket.booking.user.name %></td>
+                <td data-checkin-status><%= check_in_status_badge(ticket) %></td>
+                <td><%= link_to "Open", event_check_in_ticket_path(@event, ticket.id), class: "btn btn--ghost btn--sm" %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p class="table-empty">No confirmed tickets for this event yet.</p>
+    <% end %>
+  </section>
+</div>

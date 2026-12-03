@@ -47,7 +47,7 @@ RSpec.describe StripeCheckout do
     expect(sessions).to receive(:create).with(
       {
         mode: "payment",
-        allowed_payment_method_types: ["card"],
+        allowed_payment_method_types: [ "card" ],
         client_reference_id: booking.id.to_s,
         metadata: {
           booking_id: booking.id.to_s
