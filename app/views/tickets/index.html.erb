@@ -25,7 +25,7 @@
     <div>
       <span class="eyebrow"><%= icon(:ticket, size: 14) %> Wallet</span>
       <h1>My Tickets</h1>
-      <p><%= pluralize(@bookings.sum { |booking| booking.tickets.size }, "ticket") %> across <%= pluralize(@bookings.size, "booking") %><% if @cancelled_bookings.any? %> &middot; <%= @cancelled_bookings.size %> cancelled<% end %></p>
+      <p><%= pluralize(@bookings.sum { |booking| booking.tickets.size }, "ticket") %> across <%= pluralize(@bookings.size + @cancelled_bookings.size, "booking") %></p>
     </div>
     <% if @bookings.any? %>
       <div class="segmented" role="group" aria-label="Filter bookings">
