@@ -231,6 +231,8 @@ class Booking < ApplicationRecord
   def broadcast_tier_seat_updates
     booking_items.includes(:ticket_tier).each do |item|
       item.ticket_tier.broadcast_seat_update
+    rescue StandardError => e
+      Rails.logger.warn("broadcast_tier_seat_updates failed: #{e.message}")
     end
   end
 
