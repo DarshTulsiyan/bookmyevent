@@ -29,7 +29,7 @@
     </div>
     <% if @bookings.any? %>
       <div class="segmented" role="group" aria-label="Filter bookings">
-        <button type="button" aria-pressed="true" data-filter-target="button" data-filter-value-param="all" data-action="filter#select">All <span class="count"><%= @bookings.size %></span></button>
+        <button type="button" aria-pressed="true" data-filter-target="button" data-filter-value-param="all" data-action="filter#select">All <span class="count"><%= @bookings.size + @cancelled_bookings.size %></span></button>
         <button type="button" aria-pressed="false" data-filter-target="button" data-filter-value-param="upcoming" data-action="filter#select">Upcoming <span class="count"><%= upcoming_count %></span></button>
         <button type="button" aria-pressed="false" data-filter-target="button" data-filter-value-param="past" data-action="filter#select">Past <span class="count"><%= @bookings.size - upcoming_count %></span></button>
         <% if @cancelled_bookings.any? %>
@@ -107,7 +107,7 @@
     <% event = booking.event %>
     <% tickets = booking.tickets.sort_by(&:id) %>
     <% tier_summary = tickets.group_by { |t| t.ticket_tier.name }.map { |name, list| "#{list.size} × #{name.upcase}" } %>
-    <section class="booking-block" aria-labelledby="booking-cancelled-<%= booking.id %>" data-filter-target="item" data-filter-keys="cancelled">
+    <section class="booking-block" aria-labelledby="booking-cancelled-<%= booking.id %>" data-filter-target="item" data-filter-keys="all cancelled">
       <article class="ticket-stub booking-pass is-past" style="opacity: 0.55;">
         <div class="ticket-stub__main">
           <span class="ticket-stub__tier"><%= tier_summary.join(" · ") %> &middot; <span class="badge badge--error" style="font-size:0.7rem;">Cancelled</span></span>
