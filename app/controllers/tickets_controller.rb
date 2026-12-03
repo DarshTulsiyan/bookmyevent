@@ -13,6 +13,11 @@ class TicketsController < ApplicationController
                                     .pending_payment
                                     .includes(:event)
                                     .order(created_at: :desc, id: :desc)
+
+    @cancelled_bookings = current_user.bookings
+                                      .cancelled
+                                      .includes(:event, tickets: :ticket_tier)
+                                      .order(created_at: :desc, id: :desc)
   end
 
   # One ticket's QR code as an SVG image, loaded only when the attendee opens
