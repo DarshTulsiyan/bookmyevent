@@ -38,7 +38,7 @@
     <%= javascript_importmap_tags %>
   </head>
 
-<body>
+<body data-controller="local-time">
   <a href="#main-content" class="skip-link">Skip to content</a>
 
   <header class="site-header" data-controller="nav">
@@ -114,11 +114,35 @@
   </header>
 
   <main id="main-content" class="container main">
+    <%# Per-user channels: waitlist notifications and ticket wallet updates %>
+    <% if current_user %>
+      <%= turbo_stream_from "user_#{current_user.id}_notifications" %>
+      <%= turbo_stream_from "user_#{current_user.id}_tickets" %>
+    <% end %>
+
     <%# Always present so Turbo Stream responses can append toasts without a reload. %>
     <div id="toasts" class="toast-region" aria-live="polite">
       <%= render "shared/toast", kind: :notice, message: notice if notice.present? %>
       <%= render "shared/toast", kind: :alert, message: alert if alert.present? %>
     </div>
+
+    <% if current_user&.attendee? %>
+      <% waitlist_bookings = WaitlistEntry.where(user: current_user, status: :notified)
+                                          .includes(:ticket_tier, booking: :event)
+                                          .select { |e| e.booking&.pending_payment? && e.booking.expires_at&.future? } %>
+      <% waitlist_bookings.each do |entry| %>
+        <div class="toast toast--success" style="position:relative; margin-bottom: 0.75rem;" data-controller="toast" data-toast-duration-value="300000" data-action="mouseenter->toast#pause mouseleave->toast#resume">
+          <span class="toast__icon"><%= icon(:ticket, size: 16) %></span>
+          <p role="status">
+            A <strong><%= entry.ticket_tier.name %></strong> seat for <strong><%= entry.booking.event.title %></strong> is reserved for you!
+            Expires <%= distance_of_time_in_words_to_now(entry.booking.expires_at) %>.
+            <%= link_to "Complete checkout →", booking_path(entry.booking), class: "btn btn--primary btn--sm", style: "margin-left: 0.5rem" %>
+          </p>
+          <button type="button" class="toast__close" aria-label="Dismiss" data-action="toast#dismiss"><%= icon(:x, size: 16) %></button>
+          <span class="toast__progress"></span>
+        </div>
+      <% end %>
+    <% end %>
 
     <%= yield %>
   </main>

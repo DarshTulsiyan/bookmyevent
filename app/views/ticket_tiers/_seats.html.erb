@@ -1,0 +1,6 @@
+<%= turbo_frame_tag "tier_seats_#{tier.id}" do %>
+  <%= tier.sold_out? ? "Sold Out" : tier.seats_left %>
+  <% taken = tier.capacity.to_i - [tier.seats_left, 0].max %>
+  <% booked_percent = tier.capacity.to_i.positive? ? [(taken * 100.0 / tier.capacity).round, 100].min : 0 %>
+  <%= meter(booked_percent, label: "#{tier.name} booking progress") %>
+<% end %>

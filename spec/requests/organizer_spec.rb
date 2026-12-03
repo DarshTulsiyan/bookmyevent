@@ -149,8 +149,8 @@ it "calculates sales separately for each ticket tier" do
   end
 
   expect(response).to have_http_status(:ok)
-  expect(rows).to include(["General", "2", "$25.00", "0", "8"])
-  expect(rows).to include(["VIP", "1", "$25.00", "0", "9"])
+  expect(rows).to include([ "General", "2", "$25.00", "0", "8" ])
+  expect(rows).to include([ "VIP", "1", "$25.00", "0", "9" ])
 end
 
     it "uses the captured booking-item price instead of the current tier price" do

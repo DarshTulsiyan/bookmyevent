@@ -53,6 +53,27 @@ module ApplicationHelper
     )
   end
 
+  # Renders a <time> element that the local-time Stimulus controller converts
+  # to the visitor's browser timezone. The server-side text is a readable UTC
+  # fallback for the rare case where JS is disabled.
+  #
+  #   local_time(event.starts_at)                 # long format (default)
+  #   local_time(event.starts_at, format: :short)  # short format
+  def local_time(time, format: :long, **html_options)
+    return "".html_safe unless time
+
+    fallback = time.strftime("%B %-d, %Y at %-I:%M %p UTC")
+    tag.time(
+      fallback,
+      datetime: time.iso8601,
+      data: {
+        local_time_target: "time",
+        local_time_format: format.to_s
+      },
+      **html_options
+    )
+  end
+
   def initials(name)
     name.to_s.split.first(2).map { |part| part[0] }.join.upcase.presence || "?"
   end

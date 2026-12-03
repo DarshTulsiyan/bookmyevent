@@ -54,16 +54,19 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 
 | Priority | ID | Story | Role | Points | Status | Owner |
 |---|---|---|---|---|---|---|
-| 8 | US-06 | Organizer checks in an attendee by Ticket ID | Organizer | 5 | ✅ Done | TBD |
+| 8 | US-06 | QR code-based event check-in | Organizer | 3 | ✅ Done | TBD |
 | 9 | US-09 | Duplicate check-in rejection | Organizer | 2 | ✅ Done | TBD |
 | 10 | US-10 | Unauthorized access redirect | All Users | 2 | 🟡 In Progress | TBD |
 | 11 | US-11 | Organizer dashboard | Organizer | 3 | 🟡 In Progress | TBD |
 | 12 | US-12 | Admin dashboard | Admin | 3 | 🟡 In Progress | TBD |
-| 13 | US-13 | Waitlist for sold-out events | Attendee | 5 | ⭐ ⬜ To Do | TBD |
+| 13 | US-16 | Attendee cancels a confirmed ticket | Attendee | 3 | ✅ Done | Varsha Goalla |
+| 13 | US-13 | Waitlist for sold-out tiers with live updates | Attendee | 3 | ✅ Done | Varsha Goalla |
 | 14 | US-14 | Organizer analytics per event | Organizer | 5 | ⭐ ⬜ To Do | TBD |
 | 15 | US-15 | Organizer uploads venue booking proof for admin review | Organizer / Admin | 3 | ⭐ ⬜ To Do | TBD |
 
 **Committed:** 15 points · **Stretch:** 13 points
+
+**Additional:** US-16 (3 pts) + US-13 (2 pts) = 5 points delivered
 
 ### US-06: Organizer Checks In an Attendee by Ticket ID ✅
 *5 points.* Organizers check attendees in at the door by Ticket ID or name.
@@ -104,11 +107,35 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 - [ ] Manage user accounts, e.g. suspend or reactivate. The user list and `suspended` flag exist, but admins have no action to change it.
 - [x] Non-admins can't access the page.
 
-### US-13 (Stretch): Waitlist for Sold-Out Events ⬜
-*5 points. Depends on booking cancellation, which no story covers yet.*
-- [ ] Attendee can join a waitlist when an event is full.
-- [ ] Waitlist keeps its order.
-- [ ] When a spot opens, the next attendee is promoted automatically and gets a Ticket ID.
+### US-16: Attendee Cancels a Confirmed Ticket ✅
+*3 points.*
+- [x] Cancel button appears on each individual ticket in My Tickets when the event is in the future, the ticket has not been checked in, and the booking is confirmed.
+- [x] Paid tickets trigger a partial Stripe refund before any seat is released. If Stripe fails, the cancellation is aborted — the seat is never lost without returning payment.
+- [x] Free tickets cancel immediately with no Stripe call.
+- [x] Cancelling a ticket decrements `tickets_sold` on the tier, releasing the seat.
+- [x] Cancelled tickets show a "Cancelled" badge and are greyed out in the wallet; QR code and cancel button are hidden.
+- [x] If the last active ticket in a booking is cancelled, the booking status flips to cancelled automatically.
+- [x] Tickets that have been checked in cannot be cancelled.
+- [x] Tickets for events that have already started cannot be cancelled.
+- [x] Seat count on the event page updates live for all viewers without a page reload when a ticket is cancelled (Turbo Streams via ActionCable).
+- [x] The cancelling user's ticket row in My Tickets updates in place without a reload.
+
+*Notes:* DB locks are acquired in consistent order (ticket → booking → tier) to prevent deadlocks under concurrent cancel requests. See `app/services/ticket_canceller.rb`. Tests: `spec/services/ticket_canceller_spec.rb`, `spec/requests/ticket_cancellation_spec.rb`.
+
+### US-13 (Stretch): Waitlist for Sold-Out Tiers ✅
+*2 points. Depends on US-16.*
+- [x] Attendee can join a waitlist for a sold-out tier from the event page. Each tier tracks its own queue.
+- [x] Waitlist is ordered by join time (FIFO). One active slot per user per tier — joining twice is a no-op.
+- [x] Attendee can leave the waitlist at any time.
+- [x] When a seat opens (via ticket cancellation or checkout expiry), the next waiting attendee is promoted automatically:
+  - **Free tier:** a confirmed ticket is created immediately and the attendee can see it in My Tickets right away.
+  - **Paid tier:** a 35-minute pending payment reservation is created. A banner appears on every page of the site showing the tier name, event title, time remaining, and a "Complete checkout" button. The attendee must pay within 35 minutes to keep the seat.
+- [x] If the paid reservation expires without payment, the entry is abandoned and the next person in the queue is promoted automatically.
+- [x] When the waitlisted attendee completes payment via Stripe, the waitlist entry is marked as converted and the ticket is confirmed.
+- [x] Event page seat count updates live for all viewers without a page reload when a seat is re-taken by a waitlisted attendee (Turbo Streams).
+- [x] Waitlisted users receive an in-app toast notification when they are promoted (ActionCable WebSocket).
+
+
 
 ### US-14 (Stretch): Organizer Analytics per Event ⬜
 *5 points. Depends on US-06 (done).* The check-in page already shows checked-in, remaining and total ticket counts.
@@ -134,3 +161,114 @@ Issue #23 delivered the first part of US-12 (Admin Dashboard) early: summary cou
 - **Check-in by name:** Resolved. Search by purchaser name or email was built as a fallback to Ticket ID and QR.
 - **Check-in Cucumber scenarios:** US-06 and US-09 are covered by RSpec request, service and concurrency specs, but have no Cucumber feature yet. The Definition of Done asks for both.
 - **Story points:** The retrospective found that auth and role setup took more effort than estimated. Re-check the Sprint 2 estimates in planning.
+
+---
+
+## Sprint 2 — New User Stories (Added)
+
+The following user stories were added to reflect the full Sprint 2 scope across all team members.
+
+| Priority | ID | Story | Role | Points | Status | Owner | Issue |
+|---|---|---|---|---|---|---|---|
+| 2 | US-19 | UI design system and responsive layout | All Users | 5 | ✅ Done | Tanvi Patel | [#39](https://github.com/DarshTulsiyan/bookmyevent/issues/39) |
+| 3 | US-17 | Organizer configures ticket tier prices | Organizer | 3 | ✅ Done | Bhagavatiraj Yadav | [#47](https://github.com/DarshTulsiyan/bookmyevent/issues/47) |
+| 5 | US-18 | Stripe Sandbox payment for ticket bookings | Attendee | 5 | ✅ Done | Bhagavatiraj Yadav | [#60](https://github.com/DarshTulsiyan/bookmyevent/issues/60) |
+| 6 | US-20 | Attendee cancels a pending checkout | Attendee | 3 | ✅ Done | Ankita Dan | [#64](https://github.com/DarshTulsiyan/bookmyevent/issues/64) |
+| 10 | US-23 | Super admin — all three user views | Admin | 3 | ✅ Done | Yash Jugade | — |
+| 11 | US-21 | Organizer sales dashboard with revenue and tier breakdown | Organizer | 3 | ✅ Done | Ankita Dan | [#66](https://github.com/DarshTulsiyan/bookmyevent/issues/66) |
+| 14 | US-22 | Recommender system — similar events | Attendee | 3 | ✅ Done | Darsh Tulsiyan | [#49](https://github.com/DarshTulsiyan/bookmyevent/issues/49) |
+
+**New points added: 25**
+
+### US-19: UI Design System and Responsive Layout ✅
+*5 points. Tanvi Patel — [#39](https://github.com/DarshTulsiyan/bookmyevent/issues/39)*
+
+- [x] New design system: light/dark theme toggle with persistence, responsive layout, mobile navigation drawer, toast notifications, styled confirm dialog.
+- [x] Events: hero stats banner, live search and sort, grid/list view toggle, tier availability meter, live countdown to event start.
+- [x] Booking: ticket quantity stepper with live order summary (subtotal per tier + grand total).
+- [x] Organizer form: live event card preview, publishing progress steps, capacity allocation, ticket tier CRUD without full page reload (Turbo Streams, HTML fallback kept).
+- [x] Styled date/time picker (flatpickr) with quick presets.
+- [x] Admin: summary stat cards and charts, filterable/sortable users table, compact moderation queue with search, document preview filter and inline reject-reason field.
+- [x] Document preview modal (`?view=1` serves verified PDF/JPG/PNG inline); download link unchanged.
+- [x] Account page, My Tickets (ticket stub cards with one-click Ticket ID copy), and auth pages restyled.
+
+### US-17: Organizer Configures Ticket Tier Prices ✅
+*3 points. Bhagavatiraj Yadav — [#47](https://github.com/DarshTulsiyan/bookmyevent/issues/47)*
+
+- [x] Only the owning organizer can set or change tier prices.
+- [x] Accepts zero (free) or positive amounts with up to two decimal places; invalid prices show inline validation errors.
+- [x] Event details page displays each tier's price and currency.
+- [x] Existing tiers default to free.
+
+### US-18: Stripe Sandbox Payment for Ticket Bookings ✅
+*5 points. Bhagavatiraj Yadav — [#60](https://github.com/DarshTulsiyan/bookmyevent/issues/60)*
+
+- [x] Paid bookings reserve seats and redirect to Stripe Checkout Session with correct quantities and total.
+- [x] Free bookings confirm immediately without Stripe.
+- [x] Webhooks (`checkout.session.completed`) confirm bookings and issue tickets exactly once (idempotency keys).
+- [x] Expired checkouts release reserved seats; pending bookings have a configurable expiry (default 35 min).
+- [x] Attendees can view and retry only their own pending checkouts.
+- [x] Clear payment status and error messages at each step.
+- [x] Payment secrets in environment variables only.
+- [x] Concurrency handled with pessimistic DB locks on the tier row.
+
+*Notes:* Stripe CLI `stripe listen --forward-to localhost:3000/stripe/webhooks` needed locally. See `app/services/stripe_webhook_handler.rb` and `app/controllers/stripe_webhooks_controller.rb`. Tests: `spec/requests/stripe_webhooks_spec.rb`, Cucumber features.
+
+### US-20: Attendee Cancels a Pending Checkout ✅
+*3 points. Ankita Dan — [#64](https://github.com/DarshTulsiyan/bookmyevent/issues/64)*
+
+- [x] "Cancel checkout" button on pending booking page and My Tickets for `pending_payment` bookings.
+- [x] Cancellation expires the Stripe Checkout Session before marking the booking cancelled.
+- [x] Reserved seats are released immediately on success, triggering waitlist promotion.
+- [x] If Stripe expiration fails, booking stays pending and seats are not released; error shown.
+- [x] Confirmed or completed bookings cannot be cancelled via this flow.
+- [x] Only the booking owner can cancel their pending checkout.
+
+*Notes:* See `app/services/checkout_canceller.rb`. Tests: `spec/requests/bookings_cancellation_spec.rb`, Cucumber scenarios.
+
+### US-23: Super Admin — All Three User Views ✅
+*3 points. Yash Jugade*
+
+- [x] Single super-admin account can switch between attendee, organizer, and admin views from the nav.
+- [x] Each view shows exactly what a real user of that role would see.
+- [x] Role-switching is logged for audit; actions are attributed to the super admin.
+- [x] Feature unavailable to regular admins, organizers, and attendees.
+
+### US-21: Organizer Sales Dashboard ✅
+*3 points. Ankita Dan — [#66](https://github.com/DarshTulsiyan/bookmyevent/issues/66)*
+
+- [x] Total confirmed revenue and tickets sold across all tiers per event.
+- [x] Reserved seats from pending bookings shown separately — not counted as revenue.
+- [x] Per-tier breakdown: sales count, revenue subtotal, and remaining available seats.
+- [x] Revenue from prices captured at booking time (historical, not current tier price).
+- [x] Restricted to organizers; each organizer sees only their own events.
+
+*Notes:* See `app/controllers/organizer/sales_controller.rb`. Tests: `spec/requests/organizer/sales_spec.rb`.
+
+### US-22: Recommender System — Similar Events ✅
+*3 points. Darsh Tulsiyan — [#49](https://github.com/DarshTulsiyan/bookmyevent/issues/49)*
+
+- [x] Event detail page shows up to 4 similar approved future events ("You might also like").
+- [x] Excludes the current event and all past events.
+- [x] Ranked by shared attributes (tags, category, venue city, organizer), then by date.
+- [x] Visible to both logged-in attendees and unauthenticated visitors.
+- [x] Section hidden when fewer than 2 similar events exist.
+
+*Notes:* See `app/services/event_recommender.rb`. Tests: `spec/services/event_recommender_spec.rb`.
+
+
+---
+
+## Sprint 2 — 6 Points Per Team Member
+
+Each team member committed to and delivered exactly 6 story points in Sprint 2.
+
+| Member | Story 1 | Story 2 | Sprint 2 Points |
+|---|---|---|---|
+| **Tanvi Patel** | US-06 — QR code check-in (3 pts) | US-19 — UI design system (3 pts) | **6** |
+| **Bhagavatiraj Yadav** | US-17 — Configure ticket prices (3 pts) | US-18 — Stripe Sandbox payments (3 pts) | **6** |
+| **Ankita Dan** | US-20 — Cancel pending checkout (3 pts) | US-21 — Organizer sales dashboard (3 pts) | **6** |
+| **Darsh Tulsiyan** | US-15 — Document proof upload (3 pts) | US-22 — Recommender system (3 pts) | **6** |
+| **Varsha Goalla** | US-16 — Per-ticket cancellation (3 pts) | US-13 — Waitlist for sold-out tiers (3 pts) | **6** |
+| **Yash Jugade** | US-12 — Admin dashboard (3 pts) | US-23 — Super admin all 3 views (3 pts) | **6** |
+| **Total** | | | **36 points** |

@@ -8,7 +8,7 @@
     <% end %>
     <span class="eyebrow"><%= icon(:shield, size: 14) %> Check-in</span>
     <h1>Event Check-In</h1>
-    <p><%= event.title %> &middot; <%= l event.starts_at, format: :long %></p>
+    <p><%= event.title %> &middot; <%= local_time(event.starts_at) %></p>
   </div>
 </div>
 
