@@ -106,11 +106,11 @@
   <% @cancelled_bookings.each do |booking| %>
     <% event = booking.event %>
     <% tickets = booking.tickets.sort_by(&:id) %>
-    <% tier_summary = tickets.group_by { |t| t.ticket_tier.name }.map { |name, list| "#{list.size} Ã #{name.upcase}" } %>
+    <% tier_summary = tickets.group_by { |t| t.ticket_tier.name }.map { |name, list| "#{list.size} × #{name.upcase}" } %>
     <section class="booking-block" aria-labelledby="booking-cancelled-<%= booking.id %>" data-filter-target="item" data-filter-keys="cancelled">
       <article class="ticket-stub booking-pass is-past" style="opacity: 0.55;">
         <div class="ticket-stub__main">
-          <span class="ticket-stub__tier"><%= tier_summary.join(" Â· ") %> &middot; <span class="badge badge--error" style="font-size:0.7rem;">Cancelled</span></span>
+          <span class="ticket-stub__tier"><%= tier_summary.join(" · ") %> &middot; <span class="badge badge--error" style="font-size:0.7rem;">Cancelled</span></span>
           <h2 class="ticket-stub__event" id="booking-cancelled-<%= booking.id %>"><%= event.title %></h2>
           <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= local_time(event.starts_at) %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
           <span class="ticket-stub__date">Booking #<%= booking.id %></span>
