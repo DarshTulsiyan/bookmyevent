@@ -27,7 +27,7 @@
           </div>
           <div class="recommendation-card__body">
             <h3><%= link_to event.title, event_path(event), class: "stretched-link" %></h3>
-            <p><%= icon(:clock, size: 15) %> <%= event.starts_at.strftime("%a, %b %-d · %-I:%M %p") %></p>
+            <p><%= icon(:clock, size: 15) %> <%= local_time(event.starts_at, format: :short) %></p>
             <p><%= icon(:pin, size: 15) %> <span><%= event.venue %></span></p>
             <span class="recommendation-card__link">View event <%= icon(:arrow_right, size: 15) %></span>
           </div>

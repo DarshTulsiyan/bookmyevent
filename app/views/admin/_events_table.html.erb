@@ -53,7 +53,7 @@
               <%= link_to event.title, event_path(event), class: "queue-row__title" %>
 
               <div class="queue-row__meta">
-                <span><%= icon(:clock, size: 14) %><%= l(event.starts_at, format: :long) %></span>
+                <span><%= icon(:clock, size: 14) %><%= local_time(event.starts_at) %></span>
                 <span><%= icon(:pin, size: 14) %><%= event.venue %></span>
                 <span><%= icon(:users, size: 14) %><%= event.total_capacity %> seats</span>
               </div>

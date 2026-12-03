@@ -60,7 +60,7 @@
           <div class="ticket-stub__main">
             <span class="ticket-stub__tier"><%= tier_summary.join(" · ") %></span>
             <h2 class="ticket-stub__event" id="booking-<%= booking.id %>"><%= event.title %></h2>
-            <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= l event.starts_at, format: :long %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
+            <span class="ticket-stub__date"><%= icon(:calendar, size: 13) %> <%= local_time(event.starts_at) %> &middot; <%= icon(:pin, size: 13) %> <%= event.venue %></span>
             <span class="ticket-stub__date">Booking #<%= booking.id %></span>
             <div class="booking-pass__progress">
               <span class="booking-pass__bar" role="progressbar" aria-label="Tickets checked in" aria-valuenow="<%= checked_in_count %>" aria-valuemin="0" aria-valuemax="<%= tickets.size %>"><span style="width: <%= percent %>%"></span></span>
