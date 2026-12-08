@@ -158,11 +158,10 @@
 * **User Story:** As an organizer, I want to set a price for each ticket tier so that attendees can see the cost and pay the correct amount before booking.
 * **Acceptance Criteria:**
   * Only the owning organizer can set or change tier prices.
-  * Prices accept zero (free) or positive amounts with at most two decimal places.
-  * Invalid prices (negative, non-numeric) display inline validation errors.
-  * Event details page displays each tier's price and currency clearly.
-  * Existing tiers default to free (price = 0) if no price is set.
-  * Price changes on a draft event take effect immediately; price changes after tickets have been sold are blocked.
+  * Prices accept zero or positive amounts with at most two decimal places.
+  * Invalid prices display validation errors.
+  * Event details display each tier’s price and currency.
+  * Existing tiers default to free.
 
 ---
 
@@ -172,17 +171,10 @@
 * **Issue:** [#60](https://github.com/DarshTulsiyan/bookmyevent/issues/60)
 * **User Story:** As an attendee, I want to pay for my selected tickets through Stripe Sandbox so that I can complete a realistic checkout and receive my tickets only after successful payment.
 * **Acceptance Criteria:**
-  * Selecting paid tickets creates a pending booking that reserves the seats and redirects to a Stripe Checkout Session with the correct quantities and total.
-  * Free bookings skip Stripe entirely and confirm immediately.
-  * Stripe webhooks (`checkout.session.completed`) confirm the booking and issue one ticket per seat exactly once, using idempotency keys to prevent duplicates.
-  * Pending bookings have a configurable expiry (default 35 minutes). An expired checkout releases all reserved seats automatically.
-  * Attendees can view their pending bookings and retry checkout from My Tickets.
-  * Confirmed and completed bookings cannot be re-paid.
-  * Only the booking owner can access or retry their own checkout.
-  * Clear payment status and error messages are shown at each step (pending, expired, failed, confirmed).
-  * Payment secrets (Stripe publishable key, secret key, webhook signing secret) are stored in environment variables and never hard-coded.
-  * Automated RSpec and Cucumber tests cover the checkout creation, webhook handling, and seat-release on expiry flows.
-  * Concurrency is handled with pessimistic DB locks so two simultaneous bookings of the last seat never both succeed.
+  * Paid bookings reserve seats and redirect to Stripe Sandbox with the correct ticket quantities and total. Free bookings confirm immediately.
+  * Verified payment webhooks confirm bookings and issue tickets exactly once. Expired checkouts release reserved seats.
+  * Attendees can view and retry only their own checkouts, with clear payment status and error messages.
+  * The flow works locally and on Render, with secrets stored in environment variables and automated tests covering checkout and webhook handling.
 
 ---
 
@@ -237,24 +229,24 @@
 ---
 
 
-### US-19: Role-Aware Admin Dashboard and Event Review
+### US-19: Admin Access Request and Promotion
 
-* **Priority:** 12 | **Points:** 3 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
-* **User Story:** As an admin, I want a dashboard showing user and event statistics with separate review pages for pending, published, and rejected events so that I can moderate the platform efficiently.
-* **Acceptance Criteria:**
-  * Dashboard displays total users, total events, total registrations, and counts broken down by event status and user role.
-  * Separate pages list pending, published, and rejected events.
-  * Admin can approve a pending event, publishing it to the public listing.
-  * Admin can reject a pending event with a required reason, keeping it hidden.
-  * Users table lists all accounts with their role and status.
-  * All admin pages and review actions are restricted to authorized admin users; any other role is redirected away.
-  * RSpec and Cucumber tests cover admin access and approval/rejection workflows.
+- **Priority:** 12 | **Points:** 2 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
+- **User Story:** As a user who needs admin access, I want to submit an access request so that a designated administrator can review and approve it.
+- **Acceptance Criteria:**
+  - A visitor can submit an admin access request with their name, email, reason, and password.
+  - The requested email must not already belong to an account with another role.
+  - The system validates required fields, email format, and duplicate or invalid requests.
+  - Only the designated administrator can view, approve, or reject access requests.
+  - When approved, the requester receives an admin account using the submitted email and password.
+  - When rejected, the requester does not receive admin access, and the reviewer can record a reason.
+  - RSpec and Cucumber tests cover request validation, authorization, approval, and rejection workflows.
 
 ---
 
 ### US-20: Sudo Role with Access to All Workspaces
 
-* **Priority:** 10 | **Points:** 2 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
+* **Priority:** 10 | **Points:** 3 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
 * **User Story:** As a developer, I want a sudo account that can open the Admin, Attendee, and Organizer workspaces from one login so that I can test and support all parts of the platform without maintaining separate accounts.
 * **Acceptance Criteria:**
   * A sudo user role exists and can be seeded locally using `SUDO_EMAIL` and `SUDO_PASSWORD` environment variables.
