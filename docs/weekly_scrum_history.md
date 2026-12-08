@@ -345,7 +345,7 @@ the project owner: all six team members were present.
 - PostgreSQL-backed broadcasting shares state across production workers.
 - Local success does not by itself prove hosted deployment success.
 
-## Bug and issue register derived from history
+## Bug and issue register
 
 | Area | Observed issue | Change visible in history | Engineering reason |
 |---|---|---|---|
@@ -365,23 +365,6 @@ the project owner: all six team members were present.
 | Documentation | Story records and issue IDs drifted | Story/link revisions | Make backlog scope traceable to GitHub issues |
 | Sudo configuration | US-20 says `SUDO_EMAIL` and `SUDO_PASSWORD`; current development seed uses fixed values | Seed and story need reconciliation | Do not claim environment-based sudo credentials until implemented |
 
-## How to update these notes
-
-- Add a dated weekly section when a new sequence of commits changes sprint scope.
-- Link to the specific PR or commit rather than paraphrasing unverified conversations.
-- Keep attendance based on an explicit team confirmation.
-- Record professor feedback as stakeholder input without inventing quotations.
-- Distinguish implementation completion from a verified deployment.
-- Update the backlog, burnup data, increment record, and user stories together.
-- Record a bug's symptom, reproduction, fix commit, and regression test when available.
-- Record a design choice with its consequences and point to the corresponding ADR.
-- Keep sprint points in agreement across planning, backlog, and sprint review records.
-- Treat each closeout as evidence-backed, not as an assumption based on merged code.
-- Compare the acceptance criteria with the implementation before marking a story done.
-- Keep failure-path behavior visible in request and acceptance tests.
-- Review schema changes alongside the migrations that produce them.
-- Check the full branch diff when integrating stacked feature work.
-- Record the reason for dependency updates when they address an advisory.
 - Keep secret names documented while keeping secret values out of source control.
 - Confirm that event status changes preserve the public visibility rules.
 - Confirm that refunds and payment failures leave inventory in a safe state.
