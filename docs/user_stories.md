@@ -239,6 +239,7 @@
 ### US-19: Admin Access Request and Promotion
 
 - **Priority:** 12 | **Points:** 2 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
+- * **Issue:** [#73](https://github.com/DarshTulsiyan/bookmyevent/issues/73)
 - **User Story:** As a user who needs admin access, I want to submit an access request so that a designated administrator can review and approve it.
 - **Acceptance Criteria:**
   - A visitor can submit an admin access request with their name, email, reason, and password.
@@ -254,6 +255,7 @@
 ### US-20: Sudo Role with Access to All Workspaces
 
 * **Priority:** 10 | **Points:** 3 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
+* **Issue:** [#74](https://github.com/DarshTulsiyan/bookmyevent/issues/74)
 * **User Story:** As a developer, I want a sudo account that can open the Admin, Attendee, and Organizer workspaces from one login so that I can test and support all parts of the platform without maintaining separate accounts.
 * **Acceptance Criteria:**
   * A sudo user role exists and can be seeded locally using `SUDO_EMAIL` and `SUDO_PASSWORD` environment variables.
