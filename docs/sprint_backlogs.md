@@ -98,12 +98,4 @@ The bug fixes and their rationale are collected in
 [weekly_scrum_history.md](weekly_scrum_history.md). The architecture alternatives
 and consequences are recorded as [ADRs](adr/README.md).
 
-## Daily task updates
-
-Use task IDs such as `US-15-implementation`, `US-15-ui`, `US-15-tests`, `US-15-review`, and `US-15-release` in the actual GitHub Project. Update the board during planning and after each Daily Scrum.
-
-| Date | Task ID | Owner | To do / Doing / Blocked / Done | Next day's concrete action | Blocker and follow-up | Issue / PR / meeting link |
-|---|---|---|---|---|---|---|
-| To be recorded | | | | | | |
-
 Record scope changes separately: date, story, old/new points, reason, and decision link. Do not change the Sprint Goal during the sprint. Add agreed improvements from [retrospective.md](retrospective.md) to the next sprint backlog.
