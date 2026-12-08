@@ -86,7 +86,7 @@ After saving, the event edit page shows a **Ticket tiers** section.
 
 ### Submitting for Review
 
-Once your event and tiers are ready, upload a venue booking proof (PDF, JPG, or PNG, up to 10 MB) on the event edit page, then click **Submit for review**. The event status changes to **Pending Review** and an admin is notified.
+Once your event and tiers are ready, upload a venue booking proof (PDF, JPG, or PNG, up to 10 MB) on the event edit page, then click **Submit for review**. The event status changes to **Pending Review**. Admins can then review the event and its private proof document.
 
 Your event remains hidden from the public until an admin approves it.
 
@@ -159,13 +159,30 @@ Navigate to **Users** to see all registered accounts with their name, email, rol
 
 The sudo account is a development-only role that can open the Admin, Attendee, and Organizer workspaces from one login, without maintaining separate accounts.
 
-Default local credentials (set in `db/seeds.rb`):
+Development seed credentials in the current branch:
 - Email: `sudo_user@bookmyevent.com`
 - Password: `sudo@123`
 
 The sudo account's organizer workspace is scoped to events it owns — it cannot access other organizers' events.
 
 The sudo account is never provisioned in production.
+
+Run `bin/rails db:seed` in the development environment to create the account.
+The current `db/seeds.rb` stores these credential values directly; the US-20
+acceptance criterion calls for `SUDO_EMAIL` and `SUDO_PASSWORD` configuration,
+so the code and story should be reconciled before claiming that criterion is
+implemented. Do not reuse this development account on a deployed environment.
+
+## Local administrator
+
+The development seed creates the designated admin reviewer account:
+
+- Email: `admin@bookmyevent.com`
+- Password: `admin@123`
+
+This account is development-only. Production provisioning follows the
+`ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optional `ADMIN_NAME` environment-variable
+path described in the repository README and seed implementation.
 
 ---
 

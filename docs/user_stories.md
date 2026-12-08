@@ -6,6 +6,12 @@
 * **Team:** Team Earth (Darsh Tulsiyan, Varsha Goalla, Ankita Dan, Tanvi Patel, Bhagavatiraj Yadav, Yash Jugade)
 * **Tech Stack:** Ruby on Rails, PostgreSQL
 
+## Product Goal and ordering
+
+Enable organizers to publish reviewed events and attendees to discover events, book within capacity, pay safely in a sandbox, and manage tickets through cancellation or check-in.
+
+The [product backlog](backlog.md) defines the current delivery order. Priority values below are historical story metadata; they are not a unique current ordering. The final scope is 20 stories and 60 points across two sprints. Estimates are relative effort, not hours. Implemented work must also pass the [Definition of Done](planning.md#definition-of-done) before it is counted as an accepted Increment.
+
 ## User Stories
 
 ### US-01: User Sign Up, Log In, and Log Out
@@ -14,7 +20,7 @@
 * **User Story:** As a user, I want to create an account, log in, and log out securely so that I can access features specific to my role.
 * **Issue:** [#17](https://github.com/DarshTulsiyan/bookmyevent/issues/17)
 * **Acceptance Criteria:**
-  * System allows sign up with valid details and role selection (Attendee, Organizer, Admin).
+  * System allows sign up with valid details and role selection (Attendee or Organizer); admin access follows the reviewed request process.
   * System allows login with valid credentials.
   * System grants access to role-appropriate features.
   * System allows secure log out to end session.
@@ -27,7 +33,7 @@
 * **Acceptance Criteria:**
   * Organizer enters title, description, venue, date, and total capacity.
   * System assigns a unique Event ID.
-  * System sets event status to pending approval.
+  * System creates the event as a draft. Submitting valid venue proof moves it to pending approval (US-12).
 
 ### US-03: Organizer Defines Ticket Tiers with Capacity
 
@@ -160,7 +166,7 @@
   * A Cancel button appears on each individual ticket in My Tickets when the event is in the future, the ticket has not been checked in, and the booking is confirmed.
   * Paid tickets trigger a partial Stripe refund before any seat is released. If the refund fails, the cancellation is aborted and the seat is not lost.
   * Free tickets cancel immediately with no payment processing.
-  * Cancelling a ticket decrements the available seat count for that tier.
+  * Cancelling a ticket decreases tickets sold and increases available seats for that tier.
   * Cancelled tickets show a "Cancelled" badge in the wallet; the QR code and cancel button are hidden.
   * If the last active ticket in a booking is cancelled, the booking is automatically cancelled too.
   * Tickets that have been checked in cannot be cancelled.
@@ -179,6 +185,7 @@
   * Invalid prices display validation errors.
   * Event details display each tier’s price and currency.
   * Existing tiers default to free.
+  * Pending or approved events lock tier changes. An eligible event must be withdrawn to draft, edited, and resubmitted for admin review; events with bookings cannot be withdrawn.
 
 ---
 
@@ -218,7 +225,7 @@
   * Clicking cancel expires the associated Stripe Checkout Session before marking the booking as cancelled.
   * Reserved seats are released immediately after successful cancellation so other attendees (or waitlisted users) can claim them.
   * If the Stripe session expiration fails, the booking remains in `pending_payment` and the seats are not released; an error message is shown.
-  * Confirmed or completed bookings cannot be cancelled through this flow (they go through the per-ticket cancellation flow, US-16).
+  * Confirmed or completed bookings cannot be cancelled through this flow (they go through the per-ticket cancellation flow, US-13).
   * Only the booking owner can cancel their own pending checkout.
   * Cancellation is covered by RSpec service specs and Cucumber scenarios.
 
@@ -243,8 +250,9 @@
 
 ### US-19: Admin Access Request and Promotion
 
+* **Backlog origin:** Added to Sprint 2 following professor stakeholder feedback.
 - **Priority:** 12 | **Points:** 2 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
-- * **Issue:** [#73](https://github.com/DarshTulsiyan/bookmyevent/issues/73)
+- **Issue:** [#73](https://github.com/DarshTulsiyan/bookmyevent/issues/73)
 - **User Story:** As a user who needs admin access, I want to submit an access request so that a designated administrator can review and approve it.
 - **Acceptance Criteria:**
   - A visitor can submit an admin access request with their name, email, reason, and password.
@@ -259,6 +267,7 @@
 
 ### US-20: Sudo Role with Access to All Workspaces
 
+* **Backlog origin:** Added to Sprint 2 following professor stakeholder feedback.
 * **Priority:** 10 | **Points:** 3 | **Sprint:** 2 | **Role:** Admin | **Owner:** Yash Jugade
 * **Issue:** [#74](https://github.com/DarshTulsiyan/bookmyevent/issues/74)
 * **User Story:** As a developer, I want a sudo account that can open the Admin, Attendee, and Organizer workspaces from one login so that I can test and support all parts of the platform without maintaining separate accounts.

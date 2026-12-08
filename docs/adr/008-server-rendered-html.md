@@ -19,4 +19,4 @@ In the context of building an interactive booking UI, facing the choice between 
 
 - Adding very complex client-side interactivity (e.g. a drag-and-drop seating plan) would require a heavier JavaScript approach.
 - Server-rendered pages are easier to test, accessible by default, and work without JavaScript for basic browsing.
-- Turbo Streams require ActionCable (WebSocket), which needs HTTPS in production and the Solid Cable adapter for multi-process deployments.
+- Turbo Streams require ActionCable (WebSocket), which needs HTTPS in production and the PostgreSQL Action Cable adapter for multi-process deployments.

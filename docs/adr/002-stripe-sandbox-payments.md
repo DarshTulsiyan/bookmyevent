@@ -12,7 +12,7 @@ In the context of paid ticket bookings, facing the need for a realistic and test
 
 - `Booking.reserve!` creates a `pending_payment` booking that holds seats via `reserved_quantity` (a computed column, not stored).
 - `StripeCheckout` creates a Checkout Session with `expires_at` aligned to the booking's 35-minute window.
-- A `checkout.session.completed` webhook handled by `StripeWebhooksController` → `StripeWebhookHandler` confirms the booking, creates tickets, and increments `tickets_sold`.
+- A `checkout.session.completed` webhook handled by `StripeWebhooksController` verifies the signature, records an idempotent webhook receipt, confirms the booking, creates tickets, and increments `tickets_sold`.
 - A `checkout.session.expired` webhook sets the booking to `expired` and releases the reserved seat.
 - Idempotency keys (`booking-checkout-{id}`, `refund-ticket-{id}`) prevent duplicate charges or refunds.
 - Only `sk_test_` keys are accepted; live mode is explicitly rejected.
@@ -20,5 +20,5 @@ In the context of paid ticket bookings, facing the need for a realistic and test
 ## Consequences
 
 - Payment secrets (`STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `APP_BASE_URL`) must be in environment variables.
-- Local development requires the Stripe CLI to forward webhooks: `stripe listen --forward-to localhost:3000/stripe/webhooks`.
+- Local development requires the Stripe CLI to forward webhooks: `stripe listen --forward-to localhost:3000/stripe/webhook`.
 - Switching to live mode requires only replacing the environment variables.

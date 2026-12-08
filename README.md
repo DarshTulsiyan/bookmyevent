@@ -31,12 +31,15 @@ BookMyEvent is a Ruby on Rails web application for publishing events and booking
 | Debug pointers | `docs/debug_pointers.md` |
 | Product backlog | `docs/backlog.md` |
 | User stories | `docs/user_stories.md` |
+| Planning and backlog | `docs/planning.md`, `docs/backlog.md`, `docs/sprint_backlogs.md` |
+| Sprint records and engineering history | `docs/sprint_reviews.md`, `docs/daily_scrum.md`, `docs/weekly_scrum_history.md`, `docs/retrospective.md` |
+| Delivery and verification | `docs/increments.md`, `docs/project_checklist.md`, `docs/burndown.md` |
 
 ## Requirements
 
-- Ruby **4.0.6**
+- Ruby **4.0.10** (see `.ruby-version`)
 - Ruby on Rails **8.1.4**
-- Bundler **4.0.23**
+- Bundler compatible with the lockfile
 - PostgreSQL (running locally or via `DATABASE_URL`)
 - [Stripe CLI](https://stripe.com/docs/stripe-cli) for local webhook forwarding (paid features only)
 
@@ -73,11 +76,11 @@ cd bookmyevent
 
 ### 2. Install Ruby and dependencies
 
-Confirm the correct Ruby version is active (`ruby -v` should show `4.0.6`). Then install gems:
+Confirm the correct Ruby version is active (`ruby -v` should show `4.0.10`). Install Bundler if needed, then install the locked dependencies:
 
 ```bash
-gem install bundler -v 4.0.23
-bundle _4.0.23_ install
+gem install bundler
+bundle install
 ```
 
 ### 3. Start PostgreSQL
@@ -112,7 +115,7 @@ These credentials are for local development only and are never provisioned in pr
 Install the [Stripe CLI](https://stripe.com/docs/stripe-cli), then in a separate terminal:
 
 ```bash
-stripe listen --forward-to localhost:3000/stripe/webhooks
+stripe listen --forward-to localhost:3000/stripe/webhook
 ```
 
 Copy the `whsec_...` signing secret it prints and add it to your `.env` file as `STRIPE_WEBHOOK_SECRET`.
@@ -153,13 +156,13 @@ app/
   models/           User, Event, TicketTier, Booking, BookingItem, Ticket, WaitlistEntry
   controllers/      Request handling and authorization
   services/         TicketCanceller, WaitlistNotifier, StripeCheckout, StripeCheckoutCancellation,
-                    StripeWebhookHandler, EventRecommender, TicketCheckInService
+                    EventRecommender, TicketCheckInService
   views/            ERB templates
   channels/         ApplicationCable::Connection and Channel (ActionCable)
   javascript/       Stimulus controllers (countdown, local_time, waitlist, etc.)
 config/
   routes.rb         All routes including ActionCable mount point
-  cable.yml         async (dev), test, postgresql/Solid Cable (production)
+  cable.yml         async (dev), test, postgresql Action Cable adapter (production)
   database.yml      PostgreSQL connection config
 db/
   migrate/          All migrations in chronological order
@@ -171,7 +174,7 @@ docs/               Design, user guide, ADRs, backlog, debug pointers
 
 ## Deployment (Render)
 
-The app deploys automatically to Render on push to `main`.
+Render hosts the deployed application. Confirm the service's configured deploy branch and latest deployment status in the Render dashboard before treating a push as deployed.
 
 Required environment variables on Render:
 - `DATABASE_URL` — set automatically by Render's PostgreSQL add-on.
@@ -182,7 +185,9 @@ Required environment variables on Render:
 
 For the first deploy, also set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `ADMIN_NAME`, then run `bin/rails db:seed` once from the Render shell. Remove these variables afterwards.
 
-Add the Stripe webhook endpoint in the Stripe dashboard pointing to `https://your-app.onrender.com/stripe/webhooks` and select the `checkout.session.completed` and `checkout.session.expired` events.
+The development admin and sudo accounts are created only in the development environment. Production admin provisioning is opt-in through the variables above. The current local sudo seed uses fixed development credentials; it is not a production account.
+
+Add the Stripe webhook endpoint in the Stripe dashboard pointing to `https://your-app.onrender.com/stripe/webhook` and select the `checkout.session.completed` and `checkout.session.expired` events.
 
 ## Deployed Application
 

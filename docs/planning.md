@@ -1,151 +1,80 @@
-# BookMyEvent Planning Discussion
+# Sprint planning
 
-Date: 2026-11-02
-Project team: Team Earth
+## Product Goal
 
-This document records the overall project plan for BookMyEvent.
+Enable organizers to publish reviewed events and attendees to discover events, book within capacity, pay safely in a sandbox, and manage tickets through cancellation or check-in.
 
-## What We Will Build
+We use Rails, PostgreSQL, server-rendered HTML, RSpec, and Cucumber. The [backlog](backlog.md) and [user stories](user_stories.md) are the scope references. Week-by-week progress, decisions, issues, and follow-up actions are recorded in [weekly_scrum_history.md](weekly_scrum_history.md).
 
-We will build BookMyEvent, a web application for discovering events and booking tickets. Visitors can browse approved upcoming events. Attendees can book tickets and manage their tickets. Organizers can create events, manage event information and ticket tiers, and support entry check-in. Admins can review submitted events and oversee platform activity.
+## Reporting dates
 
-The application will use Ruby on Rails, PostgreSQL, and server-rendered HTML. RSpec will cover unit and request behavior; Cucumber will express acceptance scenarios.
+| Sprint | Reporting period |
+|---|---|
+| 1 | 24 October–2 November 2026 |
+| 2 | 3 November–3 December 2026 |
 
-## Essential and Optional Features
+These periods group the feature integrations. The project owner confirmed that all six developers attended the recorded team updates. Detailed weekly progress is linked from [weekly_scrum_history.md](weekly_scrum_history.md).
 
-### Essential scope
+## Sprint 1 — Core event booking
 
-- Create attendee and organizer accounts; securely log in and log out.
-- Enforce role-appropriate access; do not allow public signup to create admin accounts.
-- Create an event with a unique ID, title, description, venue, start date/time, capacity, and pending approval status.
-- View and update events according to the signed-in user's role and event ownership.
-- Let organizers view only their events, their approval statuses, capacities, and applicable ticket statistics.
-- Let organizers create and manage ticket tiers while ensuring their combined capacities do not exceed event capacity.
-- Let admins review pending events and approve or reject them.
-- Keep pending, approved/published, and rejected events distinguishable in admin views.
-- Show only approved future events in the public listing, soonest first; hide pending, rejected, and past events.
-- Show public event details, ticket tiers, and seats remaining.
-- Let attendees book one or more tickets across tiers in a single booking.
-- Give each booking a unique booking ID and each seat a unique ticket ID.
-- Enforce capacity atomically: reject insufficient or sold-out requests without partial bookings or overselling.
-- Show attendee bookings and ticket IDs in My Tickets.
-- Provide organizers with event check-in and reject invalid or duplicate check-ins.
-- Protect private routes and records with server-side role and ownership authorization.
+**Goal:** Let an organizer create an event, an admin review it, and an attendee discover and book available tickets without exceeding capacity.
 
-### Optional / stretch scope
+**Selected work:** US-01 (5), US-02 (5), US-03 (5), US-04 (2), US-05 (5), US-07 (3), US-08 (2), US-10 (3). Total: **30 points**.
 
-- Maintain an ordered waitlist for sold-out events and promote attendees when seats become available.
-- Provide organizer analytics, including registrations by tier and check-in rate.
-- Let organizers submit venue booking proof for admin review, with file type, size, and access controls.
-- Add other account-management actions or advanced reporting after the essential stories are complete and requirements are agreed.
+We build account access first, then events and tier capacity. Approval controls public visibility. Booking creates a booking ID and one ticket ID per seat. Sold-out and concurrent requests must fail safely. The admin dashboard supports review.
 
-## Product Backlog and Estimates
+**How:** Each owner splits their story into implementation, UI, happy/sad-path tests, and review/release tasks of one day or less. See [Sprint 1 tasks](sprint_backlogs.md#sprint-1). PRs #4, #5, #7, #9, #12, #13, #14, and #15 record the feature integrations.
 
-Priorities use lower numbers for higher priority. Points are relative estimates.
+## Sprint 2 — Payment and event operations
 
-| Story | Summary | Priority | Points | Sprint | Role |
-|---|---|---:|---:|---:|---|
-| US-01 | Sign up, log in, and log out | 1 | 5 | 1 | All users |
-| US-02 | Create an event | 2 | 5 | 1 | Organizer |
-| US-03 | Define ticket tiers with capacity | 3 | 5 | 1 | Organizer |
-| US-04 | Browse approved public events | 4 | 2 | 1 | Attendee / Visitor |
-| US-05 | Book tickets and receive booking/ticket IDs | 5 | 5 | 1 | Attendee |
-| US-08 | See sold-out status and prevent full-tier bookings | 6 | 2 | 1 | Attendee |
-| US-07 | Approve or reject submitted events | 7 | 3 | 1 | Admin |
-| US-06 | Check in attendees by ticket ID or name | 8 | 5 | 2 | Organizer |
-| US-09 | Reject duplicate check-in | 9 | 2 | 2 | Organizer |
-| US-10 | Block unauthorized access | 10 | 2 | 2 | All users |
-| US-11 | View organizer dashboard and event activity | 11 | 3 | 2 | Organizer |
-| US-12 | View admin dashboard and moderation queues | 12 | 3 | 2 | Admin |
-| US-13 | Join a waitlist for sold-out events (stretch) | 13 | 5 | 2 | Attendee |
-| US-14 | View per-event organizer analytics (stretch) | 14 | 5 | 2 | Organizer |
-| US-15 | Upload venue booking proof (stretch) | 15 | 3 | 2 | Organizer / Admin |
+**Goal:** Extend core booking into a usable paid-event lifecycle, including reviewed pricing, checkout, ticket entry, and seat recovery.
 
-## Delivery Plan
+**Selected work:** US-06 (3), US-09 (3), US-11 (2), US-12 (2), US-13 (3), US-14 (2), US-15 (3), US-16 (2), US-17 (2), US-18 (3), US-19 (2), US-20 (3). Total: **30 points**.
 
-### Sprint 1 — Core event marketplace
+Venue proof and role access protect publishing. Reviewed prices feed Stripe Sandbox checkout. Reservations protect capacity until payment or expiry. QR check-in supports entry. Cancellation releases seats and the waitlist offers them to the next attendee. Dashboard and recommendations support organizers and discovery.
 
-Build the account and role foundation first. Add organizer event creation and ticket tiers, then event approval and public browsing. Complete attendee booking and sold-out handling with capacity protections.
+**How:** Integrate proof/UI/access work, then pricing and payment, then checkout cancellation, sales reporting, QR entry, and cancellation/waitlist behavior. See [Sprint 2 tasks](sprint_backlogs.md#sprint-2).
 
-Planned stories: US-01, US-02, US-03, US-04, US-05, US-07, and US-08.
-Planned estimate: **27 points**.
+## Planning log
 
-### Sprint 2 — Event operations and extensions
+| Planning record | Sprint 1 | Sprint 2 |
+|---|---|---|
+| Reporting period | 24 October–2 November 2026 | 3 November–3 December 2026 |
+| Team attendance | All six developers present, per project-owner confirmation | All six developers present, per project-owner confirmation |
+| Sprint Goal | Deliver event creation, review, browsing, and capacity-safe booking | Deliver paid bookings and complete organizer/attendee event operations |
+| Selected scope | US-01, US-02, US-03, US-04, US-05, US-07, US-08, US-10 — 30 points | US-06, US-09, US-11, US-12, US-13, US-14, US-15, US-16, US-17, US-18, US-19, US-20 — 30 points |
+| Scope rationale | Order access and event primitives before booking and moderation integration | Build on approved events and booking; add pricing, payment, entry, cancellation, and waitlist paths |
+| Stakeholder-driven additions | Core story set | US-19 and US-20 added following professor feedback |
+| Integration evidence | PRs #4, #5, #7, #9, #12, #13, #14, #15 | PRs #38, #40, #50, #51, #52, #58, #59, #62, #63, #65, #67 |
 
-Add organizer check-in, duplicate-use prevention, and role/ownership access protections. Provide organizer and admin dashboards. If essential scope is complete and capacity permits, implement the waitlist, analytics, and venue-proof stretch stories.
-
-Planned stories: US-06, US-09, US-10, US-11, and US-12.
-Stretch stories: US-13, US-14, and US-15.
-Planned estimate: **15 essential points**, plus **13 stretch points**.
-
-## Collaboration Plan
-
-- Team members will agree on story scope and acceptance criteria before implementation begins.
-- For substantial behavior changes, use pair programming or a peer review so implementation and tests are reviewed together.
-- Share driver and reviewer responsibilities across stories so the team understands the application as a whole.
-- Implement and review work in small, focused branches; integrate completed stories through pull requests.
-- Run the relevant tests during development and the full required checks before a story is considered done.
-- Communicate design changes, blockers, and decisions to the team and keep project documentation aligned with the implemented behavior.
+Planning starts the sprint. Agree on the goal before closing the meeting, select ordered Product Backlog items, and break them into tasks of no more than one working day. Keep the goal stable; record negotiated scope changes in the backlog with date, reason, and issue link.
 
 ## Definition of Done
 
-### Project done
+A story is done when:
 
-The project is done when:
+- Its acceptance criteria work, including role/ownership checks and failure behavior.
+- Associated acceptance tests include happy and sad paths.
+- All RSpec and Cucumber tests pass on the recorded revision.
+- Cucumber coverage is at least 90%.
+- RSpec coverage is at least 90%.
+- Combined coverage is at least 90%.
+- RuboCop reports zero offenses in models, controllers, helpers, and tests.
+- The change is reviewed, integrated, deployed to production, and verified there.
+- Setup and user documentation are updated where applicable.
 
-- Essential backlog stories meet their acceptance criteria.
-- Users can complete the core event creation, review, discovery, and booking workflows without unexpected errors.
-- Role and ownership restrictions protect private and administrative operations.
-- Booking and check-in rules prevent overselling and duplicate ticket use.
-- Acceptance tests include happy and sad paths for the implemented backlog items.
-- All tests pass.
-- Cucumber acceptance-test code coverage is at least 90%.
-- RSpec unit-test code coverage is at least 90%.
-- Combined test-suite code coverage is at least 90%.
-- RuboCop reports zero offenses in models, controllers, helpers, and test code.
-- The application is deployed to the production environment and its core workflows are verified there.
-- README and project documentation explain setup, execution, testing, and delivered behavior.
+Record test results and deployment checks in [increments.md](increments.md). GitHub Actions runs lint and security checks. Run RSpec and Cucumber separately. The weekly Scrum record explains major test and deployment issues found in commit history.
 
-### Feature or user story done
+## Verification
 
-An individual story is done when:
-
-- Its acceptance criteria are implemented.
-- Cucumber scenarios cover the relevant happy and sad paths and are clear, concise, independent, and executable.
-- RSpec examples cover relevant model, request, and boundary behavior.
-- All applicable tests pass for the story and the existing suite remains passing.
-- Cucumber, RSpec, and combined coverage remain at or above 90%.
-- RuboCop reports zero offenses in the required code areas.
-- Access control, failure behavior, and validation are tested where relevant.
-- The change has been reviewed and is deployed to production as part of the increment.
-- User-facing behavior and setup documentation are updated where required.
-
-## Initial Decisions and Risks
-
-- New events begin as pending; only authorized admins can approve or reject them. Public pages show approved future events only.
-- Public registration creates attendee or organizer accounts, never admins. Production admin provisioning must be private and must not use shared development credentials.
-- Keep ticket booking transactional. Lock and re-check affected tier capacity during booking; if any requested tier is unavailable, reject the entire booking.
-- Keep organizer event queries and mutations scoped to the signed-in organizer. Enforce ownership in controller/model behavior, not only in navigation or views.
-- Keep tickets as individual seats linked to a booking, so attendees can receive one ticket ID per seat while retaining a single booking ID.
-- A failed booking, validation, or unauthorized request must not leave partial database changes.
-- Risks include concurrent booking requests, invalid or malicious uploads, duplicate check-ins, role escalation, and production configuration mistakes. Address these with database constraints, server-side authorization, boundary tests, safe file validation, and deployment verification.
-- Stretch work begins only when essential stories meet their acceptance criteria and the team has capacity.
-
-## Development and Verification Commands
-
-Run from the project directory in Ubuntu/WSL:
+Use Ruby from `.ruby-version` (currently 4.0.10), install the locked gems, and prepare a local PostgreSQL test database. Run from the repository root:
 
 ```bash
 bundle install
-bundle exec rails db:prepare
-bundle exec rails server
-```
-
-Run the automated checks:
-
-```bash
+RAILS_ENV=test bin/rails db:prepare
 bundle exec rspec
 bundle exec cucumber
 bundle exec rubocop app/models app/controllers app/helpers spec features
-bundle exec bundler-audit check
 ```
+
+Capture independent suite coverage and combined coverage using the procedure in [increments.md](increments.md). Record the revision, date, test output, and production smoke-check result.
