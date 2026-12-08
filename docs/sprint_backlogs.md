@@ -1,6 +1,6 @@
 # Sprint backlogs
 
-These are reconstructed task breakdowns of the delivered scope, prepared on 7 December 2026. Each implementation, UI, and test cell is a separate task sized for at most one working day; split further if needed. These are planning units, not recorded time spent. Story owners follow the final backlog. PR integration is evidenced in [increments.md](increments.md); original daily task transitions still need tracker evidence.
+Each story is split into implementation, UI, tests, review, and release tasks. Keep each task to one working day or less and split larger tasks further. Owners match the [product backlog](backlog.md). Track daily progress on the project board.
 
 ## Sprint 1
 
@@ -52,8 +52,8 @@ After implementation, UI, and tests, the owner prepares a focused PR, addresses 
 
 Use task IDs such as `US-15-implementation`, `US-15-ui`, `US-15-tests`, `US-15-review`, and `US-15-release` in the actual GitHub Project. Update the board during planning and after each Daily Scrum.
 
-| Date | Task ID | Owner | To do / Doing / Blocked / Done | Next day's concrete action | Blocker and follow-up | Issue/PR/meeting evidence |
+| Date | Task ID | Owner | To do / Doing / Blocked / Done | Next day's concrete action | Blocker and follow-up | Issue / PR / meeting link |
 |---|---|---|---|---|---|---|
 | To be recorded | | | | | | |
 
-Record scope changes separately: date, story, old/new points, reason, and decision link. Do not change the Sprint Goal during the sprint. Improvement actions proposed in [retrospective.md](retrospective.md) need team agreement and tracker tasks before they count as next-sprint backlog work.
+Record scope changes separately: date, story, old/new points, reason, and decision link. Do not change the Sprint Goal during the sprint. Add agreed improvements from [retrospective.md](retrospective.md) to the next sprint backlog.

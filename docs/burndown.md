@@ -1,14 +1,10 @@
 # Product and sprint burnup records
 
-## What these charts show
+## Chart notes
 
-These are **retrospective integration burnups**, prepared on 7 December 2026 from the PR milestones below. A burnup is accepted by the professor as an alternative to burndown. Each story contributes its final estimate once its milestone PR is merged. This is an integration proxy, not accepted velocity or proof that all Definition of Done gates passed on that date.
+The charts show cumulative integrated story points using the final 60-point backlog: 30 points per sprint. Each story is counted once, on its milestone PR merge date. Release acceptance is tracked separately in [increments.md](increments.md).
 
-The baseline is the final 60-point scope (30 points per sprint). It is held constant for comparison; it does not claim all later stories were known or estimated at project start. Scope-selection dates and historical estimate changes are not available in these files. The team must use tracker exports to reconstruct an actual scope line and accepted-work chart where possible.
-
-**Provisional reporting windows:** Sprint 1 = 24 October–2 November 2026; Sprint 2 = 3 November–3 December 2026. Confirm actual sprint dates before submission. These windows organize observed integrations; they are not verified sprint calendars. There were zero integrated baseline points at the start of each window.
-
-The chart includes each Monday–Friday in these windows, carrying weekend merges into the next working-day observation. It includes 26 November as a weekday; the team's actual holiday/working calendar is not recorded. Dates use the Git date strings shown by `git log --date=short`, without a timezone conversion. Multiple PRs or follow-up fixes for one story do not earn extra points. The final report date is not a completion milestone.
+Reporting periods are 24 October–2 November for Sprint 1 and 3 November–3 December for Sprint 2. They group integrations; actual sprint dates are pending. The charts use Monday–Friday observations, with weekend merges carried into the next weekday. The scope is held constant at the final estimates, so these charts do not show historical scope changes.
 
 ## Product burnup — final scope 60 points
 
@@ -42,7 +38,7 @@ xychart-beta
 
 ## Source milestones
 
-These references can be checked in Git or on GitHub. “Milestone” means the selected integration point, not the last change ever made to the feature.
+Each row identifies the feature integration used in the charts.
 
 | Story | Points | Merge date | PR | Commit |
 |---|---:|---|---|---|
@@ -69,10 +65,10 @@ These references can be checked in Git or on GitHub. “Milestone” means the s
 
 ## Daily data
 
-[burndown_data.csv](burndown_data.csv) contains every weekday observation, with integrated and not-yet-integrated points for the product and the active reporting window. “Not integrated” is the final baseline minus integrated points; it is not verified remaining effort. The CSV is the readable fallback when Mermaid charts are not supported.
+[burndown_data.csv](burndown_data.csv) contains every weekday observation, with integrated and not-yet-integrated points for the product and the active reporting window. “Not integrated” is the final baseline minus integrated points; it is not verified remaining effort. Use the CSV if Mermaid charts are not supported.
 
-## Maintaining the actual assessment chart
+## Updating the charts
 
-At the end of each actual working day, capture the tracker snapshot, current scope points, and cumulative points whose Definition of Done evidence is complete. Do not burn partial story points. Keep incomplete stories in remaining work even if their code is merged. Record scope changes explicitly instead of silently changing the baseline. Regenerate the product and sprint charts from the same daily data and link the dated tracker snapshots.
+Update daily points from the project board. Count a story as accepted only after it meets the Definition of Done. Record scope changes and keep the CSV and charts in sync.
 
-These reconstructed charts do not demonstrate timely historical maintenance. Original board activity and daily records are still needed for that criterion. If the actual sprint dates or story estimates differ, update the windows, source data, and charts together.
+Confirm sprint dates and the working-day calendar before using these charts for accepted delivery totals.

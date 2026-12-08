@@ -8,13 +8,13 @@ Enable organizers to publish reviewed events and attendees to discover events, b
 
 ## How we maintain this backlog
 
-The tables below are the final scope snapshot, ordered within each sprint by delivery dependency. They are not evidence of the original selection date. The story IDs, owners, and estimates match [user_stories.md](user_stories.md). Lower-level tasks are in [sprint_backlogs.md](sprint_backlogs.md).
+The tables below show the final scope for each sprint. The story IDs, owners, and estimates match [user_stories.md](user_stories.md). Lower-level tasks are in [sprint_backlogs.md](sprint_backlogs.md).
 
-GitHub issues linked from each user story provide item-level tracking. **GitHub Project board URL: not recorded in this repository; the team must add the actual link.** At planning, select stories and record any scope/estimate changes. At review, record stakeholder feedback and reorder or add work. During Daily Scrum, update task status and the next day's plan. Keep the [daily chart data](burndown.md) consistent with the tracker.
+GitHub issues linked from each user story provide item-level tracking. **GitHub Project board:** Link pending. At planning, select stories and record any scope/estimate changes. At review, record stakeholder feedback and reorder or add work. During Daily Scrum, update task status and the next day's plan. Keep the [daily chart data](burndown.md) consistent with the tracker.
 
-**Status key:** ✅ Implemented · 🟡 In Progress · ⬜ To Do. Existing “Done” labels below describe recorded implementation status, not verified satisfaction of every quality and deployment gate. Acceptance evidence is tracked separately in [increments.md](increments.md).
+**Status key:** ✅ Implemented · 🟡 In Progress · ⬜ To Do. “Done” below refers to implementation. Release checks are tracked in [increments.md](increments.md).
 
-**Scope:** Sprint 1 = 30 points; Sprint 2 = 30 points; total = 60 points. US-19 is admin access requests (2 points), and US-20 is sudo workspace access (3 points). The old duplicate dashboard entry has been removed.
+**Scope:** Sprint 1 = 30 points; Sprint 2 = 30 points; total = 60 points. US-19 is admin access requests (2 points), and US-20 is sudo workspace access (3 points).
 
 ---
 

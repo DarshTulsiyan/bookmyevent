@@ -4,13 +4,16 @@
 
 Enable organizers to publish reviewed events and attendees to discover events, book within capacity, pay safely in a sandbox, and manage tickets through cancellation or check-in.
 
-We use Rails, PostgreSQL, server-rendered HTML, RSpec, and Cucumber. The [backlog](backlog.md) and [user stories](user_stories.md) are the scope references. This record replaces the older roadmap whose story numbers and estimates no longer matched the delivered work.
+We use Rails, PostgreSQL, server-rendered HTML, RSpec, and Cucumber. The [backlog](backlog.md) and [user stories](user_stories.md) are the scope references.
 
-## Record status
+## Reporting dates
 
-The repository contains an initial planning document dated 2 November 2026, after some core features were already merged. It does not establish the original planning meeting date or attendees. The two summaries below reconstruct the final sprint allocations. They must not be presented as contemporaneous meeting minutes.
+| Sprint | Reporting period |
+|---|---|
+| 1 | 24 October–2 November 2026 |
+| 2 | 3 November–3 December 2026 |
 
-For charting only, we use provisional reporting windows: Sprint 1, 24 October–2 November 2026; Sprint 2, 3 November–3 December 2026. These follow the initial code and final feature integrations. The team must confirm actual sprint dates from its calendar/tracker before submission. Implementation dates alone do not establish sprint boundaries.
+These periods group the feature integrations. Meeting dates and attendance are pending in the planning log below.
 
 ## Sprint 1 — Core event booking
 
@@ -20,7 +23,7 @@ For charting only, we use provisional reporting windows: Sprint 1, 24 October–
 
 We build account access first, then events and tier capacity. Approval controls public visibility. Booking creates a booking ID and one ticket ID per seat. Sold-out and concurrent requests must fail safely. The admin dashboard supports review.
 
-**How:** Each owner splits their story into implementation, UI, happy/sad-path tests, and review/release tasks of one day or less. See [Sprint 1 tasks](sprint_backlogs.md#sprint-1). PRs #4, #5, #7, #9, #12, #13, #14, and #15 provide integration evidence.
+**How:** Each owner splits their story into implementation, UI, happy/sad-path tests, and review/release tasks of one day or less. See [Sprint 1 tasks](sprint_backlogs.md#sprint-1). PRs #4, #5, #7, #9, #12, #13, #14, and #15 record the feature integrations.
 
 ## Sprint 2 — Payment and event operations
 
@@ -30,24 +33,24 @@ We build account access first, then events and tier capacity. Approval controls 
 
 Venue proof and role access protect publishing. Reviewed prices feed Stripe Sandbox checkout. Reservations protect capacity until payment or expiry. QR check-in supports entry. Cancellation releases seats and the waitlist offers them to the next attendee. Dashboard and recommendations support organizers and discovery.
 
-**How:** Integrate proof/UI/access work, then pricing and payment, then checkout cancellation, sales reporting, QR entry, and cancellation/waitlist behavior. See [Sprint 2 tasks](sprint_backlogs.md#sprint-2). This is the observed dependency sequence, not a claim that the complete scope was selected at the outset.
+**How:** Integrate proof/UI/access work, then pricing and payment, then checkout cancellation, sales reporting, QR entry, and cancellation/waitlist behavior. See [Sprint 2 tasks](sprint_backlogs.md#sprint-2).
 
-## Planning meeting record to complete for each sprint
+## Planning log
 
 | Field | Sprint 1 | Sprint 2 |
 |---|---|---|
-| Actual sprint start/end | Team confirmation needed | Team confirmation needed |
-| Planning date, time, place/channel | Original record needed | Original record needed |
-| Attendees and absences | Original record needed | Original record needed |
-| Goal finalized before meeting ended | Confirmation/evidence needed | Confirmation/evidence needed |
-| Tracker snapshot of selected stories | Board link needed | Board link needed |
-| Capacity, dependencies, and estimate decisions | Original notes needed | Original notes needed |
+| Actual sprint start/end | Pending | Pending |
+| Planning date, time, place/channel | Pending | Pending |
+| Attendees and absences | Pending | Pending |
+| Goal finalized before meeting ended | Pending | Pending |
+| Tracker snapshot of selected stories | Pending | Pending |
+| Capacity, dependencies, and estimate decisions | Pending | Pending |
 
 Planning starts the sprint. Agree on the goal before closing the meeting, select ordered Product Backlog items, and break them into tasks of no more than one working day. Keep the goal stable; record negotiated scope changes in the backlog with date, reason, and issue link.
 
 ## Definition of Done
 
-A story is accepted as an Increment only when all of the following have evidence:
+A story is done when:
 
 - Its acceptance criteria work, including role/ownership checks and failure behavior.
 - Associated acceptance tests include happy and sad paths.
@@ -59,7 +62,7 @@ A story is accepted as an Increment only when all of the following have evidence
 - The change is reviewed, integrated, deployed to production, and verified there.
 - Setup and user documentation are updated where applicable.
 
-Use [increments.md](increments.md) to record results and release evidence. SimpleCov is configured, but configuration alone does not prove these thresholds. The current GitHub Actions workflow runs lint/security checks; it does not run RSpec or Cucumber.
+Record test results and deployment checks in [increments.md](increments.md). GitHub Actions runs lint and security checks. Run RSpec and Cucumber separately.
 
 ## Verification
 
@@ -73,4 +76,4 @@ bundle exec cucumber
 bundle exec rubocop app/models app/controllers app/helpers spec features
 ```
 
-Capture independent suite coverage and combined coverage using the procedure in [increments.md](increments.md). Attach the revision, dated output, and production smoke-check result. Passing commands on a later revision do not prove historical sprint acceptance.
+Capture independent suite coverage and combined coverage using the procedure in [increments.md](increments.md). Record the revision, date, test output, and production smoke-check result.

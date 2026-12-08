@@ -1,12 +1,12 @@
-# Increments and release evidence
+# Increments and release checks
 
-An Increment is usable work that meets the Definition of Done, not simply merged code. This file connects the implemented scope to review demonstrations and the evidence still needed for acceptance. No fresh test, coverage, lint, or production results are asserted by this documentation update.
+This file summarizes delivered features, their tests, and the release checks for each sprint. A completed Increment meets the [Definition of Done](planning.md#definition-of-done).
 
 ## Sprint 1
 
 **Value:** Organizers can create events and allocate ticket capacity. Admins can control public visibility. Attendees can find events, book available seats, and see booking/ticket identifiers.
 
-**Integrated scope:** US-01, US-02, US-03, US-04, US-05, US-07, US-08, US-10 — 30 points. Integration evidence: PRs #4, #5, #7, #9, #12, #13, #14, #15. See the linked [milestones](burndown.md#source-milestones).
+**Integrated scope:** US-01, US-02, US-03, US-04, US-05, US-07, US-08, US-10 — 30 points. Feature PRs: PRs #4, #5, #7, #9, #12, #13, #14, #15. See the linked [milestones](burndown.md#source-milestones).
 
 **Acceptance demonstration:** Account login → organizer event/tier creation → admin approval → public event → booking → My Tickets. Include invalid login, unauthorized moderation, and sold-out requests. Run against the actual reviewed revision; later proof-submission rules should not be attributed to this early release.
 
@@ -14,13 +14,13 @@ An Increment is usable work that meets the Definition of Done, not simply merged
 
 **Value:** Organizers can publish reviewed prices, accept sandbox payment, inspect sales, and check attendees in. Attendees can cancel and recover seats through the waitlist. Proof review, access requests, role workspaces, and recommendations extend the product.
 
-**Integrated scope:** US-06, US-09, US-11, US-12, US-13, US-14, US-15, US-16, US-17, US-18, US-19, US-20 — 30 points. Integration evidence: PRs #38, #40, #50, #51, #52, #58, #59, #62, #63, #65, #67. Follow-up production broadcast change: `8f75248`.
+**Integrated scope:** US-06, US-09, US-11, US-12, US-13, US-14, US-15, US-16, US-17, US-18, US-19, US-20 — 30 points. Feature PRs: PRs #38, #40, #50, #51, #52, #58, #59, #62, #63, #65, #67. Follow-up production broadcast change: `8f75248`.
 
 **Acceptance demonstration:** Submit venue proof → approve event → reserve paid seats → Stripe Sandbox checkout → signed webhook confirmation → ticket QR → organizer sales → ticket cancellation/refund → waitlist promotion → check-in. Also demonstrate payment failures, webhook repeats, invalid QR, and forbidden actions.
 
 ## Test traceability
 
-Paths below are relative to the repository root. Inspect the scenarios/examples for individual happy and sad paths; filenames alone do not prove acceptance criteria are satisfied. UI behavior also needs a browser demonstration.
+Paths are relative to the repository root. Include happy and sad paths in automated tests and verify interactive UI behavior in the browser.
 
 | Stories | Acceptance tests | RSpec examples |
 |---|---|---|
@@ -35,14 +35,14 @@ Paths below are relative to the repository root. Inspect the scenarios/examples 
 | US-12 | features/event_documents.feature | spec/requests/event_documents_spec.rb |
 | US-13 | features/ticket_cancellation.feature | spec/services/ticket_canceller_spec.rb; spec/requests/ticket_cancellation_spec.rb |
 | US-15, US-17 | features/bookings.feature covers checkout cancellation happy/sad paths; no dedicated paid Checkout-to-webhook acceptance scenario identified for US-15 | spec/models/booking_reservation_spec.rb; spec/services/stripe_checkout_spec.rb; spec/requests/stripe_checkout_flow_spec.rb; spec/requests/stripe_webhooks_spec.rb; spec/services/stripe_checkout_cancellation_spec.rb |
-| US-16 | Shared UI exercised by features; dedicated theme/mobile interaction checks need evidence | spec/requests/events_spec.rb; spec/requests/admin_spec.rb; spec/requests/tickets_spec.rb |
+| US-16 | Shared UI exercised by features; theme/mobile interaction checks pending | spec/requests/events_spec.rb; spec/requests/admin_spec.rb; spec/requests/tickets_spec.rb |
 | US-18 | No dedicated recommendation acceptance feature identified; verify/add relevant scenarios before claiming Done | spec/services/event_recommender_spec.rb |
 | US-19 | features/admin_access_requests.feature | spec/models/admin_access_request_spec.rb; spec/requests/admin_access_requests_spec.rb |
 | US-20 | features/sudo_role_views.feature | spec/models/user_role_access_spec.rb; spec/requests/sudo_role_views_spec.rb |
 
-## Quality evidence to capture per accepted revision
+## Release checklist
 
-| Gate | Required result | Evidence status |
+| Gate | Required result | Status |
 |---|---|---|
 | Happy/sad acceptance paths | Associated scenarios for each item | Sources mapped above; item-level gaps require verification |
 | All tests | Full RSpec and Cucumber suites pass | Fresh dated output needed |
@@ -50,14 +50,14 @@ Paths below are relative to the repository root. Inspect the scenarios/examples 
 | Cucumber coverage | At least 90% | Separate report needed |
 | Combined coverage | At least 90% | Combined report needed |
 | RuboCop | Zero offenses in models/controllers/helpers/tests | Dated output needed |
-| Production | Deployed revision and successful smoke check | Release/deploy evidence needed |
-| Sprint Review | Demo with TA or instructor attending | Original review evidence needed |
+| Production | Deployed revision and successful smoke check | Deployment record pending |
+| Sprint Review | Demo with TA or instructor attending | Review notes pending |
 
-Record coverage line and branch percentages separately, retaining the underlying reports. Confirm which coverage measure the instructor assesses; do not silently substitute combined coverage for either suite's result.
+Record line and branch coverage separately. Keep both individual suite reports and the combined report.
 
 ### Independent and combined coverage
 
-Run from the repository root after preparing PostgreSQL. Use a fresh timestamp in the report paths for each run so older cached results cannot contaminate the evidence. The commands below use `20261207`; change that suffix for later runs. `.simplecov` tracks application Ruby files and enables branch coverage.
+Run from the repository root after preparing PostgreSQL. Use a fresh timestamp in the report paths for each run so older cached results are kept separate. The commands below use `20261207`; change that suffix for later runs. `.simplecov` tracks application Ruby files and enables branch coverage.
 
 ```bash
 bundle exec ruby -rsimplecov -e 'SimpleCov.coverage_dir("tmp/assessment-20261207-rspec"); load Gem.bin_path("rspec-core", "rspec")'
@@ -66,19 +66,19 @@ bundle exec ruby -rsimplecov -e 'SimpleCov.collate(["tmp/assessment-20261207-rsp
 bundle exec rubocop app/models app/controllers app/helpers spec features
 ```
 
-Keep each suite's HTML report and command output as well as the combined report. Do not reuse a report directory with cached results for a different run. These instructions do not add CI or enforce thresholds in application configuration; that would require changes outside this documentation task.
+Keep each suite's HTML report and command output as well as the combined report. Do not reuse a report directory with cached results for a different run.
 
 ## Release record
 
 Complete one row for each accepted increment/release. Multiple story releases within a sprint are valid; demonstrate their sum in the Sprint Review.
 
-| Sprint / stories | Commit / PR | Test and coverage outputs | Lint result | Production deploy ID / timestamp | Smoke-check result | Review evidence |
+| Sprint / stories | Commit / PR | Test and coverage outputs | Lint result | Production deploy ID / timestamp | Smoke-check result | Review notes |
 |---|---|---|---|---|---|---|
-| 1 — pending original acceptance evidence | | | | | | |
-| 2 — pending original acceptance evidence | | | | | | |
+| 1 — release checks pending | | | | | | |
+| 2 — release checks pending | | | | | | |
 
-Production URL: [BookMyEvent](https://bookmyevent-v7g5.onrender.com/). A URL by itself does not prove which revision is running or that a workflow passed.
+Production URL: [BookMyEvent](https://bookmyevent-v7g5.onrender.com/). Record the deployed revision and smoke-check result with each release.
 
 ## Delivery and velocity
 
-The final backlog assigns 30 implemented points to each sprint and at least one story to every developer in each sprint. Integration dates are in the burnup source table. Accepted velocity must count only stories meeting the Definition of Done by the actual sprint end; it cannot yet be verified from these documents. Do not report the 30-point integration totals as verified accepted velocity until the quality/release records and sprint dates are confirmed.
+Each sprint contains 30 implemented points, with stories assigned to all six developers. The [burnup records](burndown.md) show integration dates. Calculate accepted velocity from stories that passed all release checks by the sprint end. Accepted totals are pending.

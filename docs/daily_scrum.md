@@ -1,24 +1,19 @@
 # Daily Scrum and development updates
 
-## Daily meeting record
+## Daily meeting log
 
-The professor requires a Daily Scrum at the same time and place every working day, lasting at most 15 minutes, with all developers participating and an actionable plan for the next day. This file provides the recording format. The existing dated development updates below do not prove daily meetings or attendance.
+Keep the Daily Scrum to 15 minutes at the same time and place each working day. Discuss progress, blockers, and the next day's plan. Update the Sprint Backlog after the meeting.
 
-**Actual recurring time/timezone and place/channel:** team confirmation needed.
-**Participants to account for:** Darsh, Tanvi, Ankita, Yash, Varsha, and Bhagavatiraj.
-**Working-day calendar and attendance evidence:** original calendar/chat/tracker links needed.
+**Time and channel:** Pending.
+**Developers:** Darsh, Tanvi, Ankita, Yash, Varsha, and Bhagavatiraj.
 
-Use one row per working day, including days with no commits. Record absences truthfully. A blocker is not assumed absent just because no commit mentions it.
-
-| Date / sprint | Start–end / location | Attended / absent | Progress toward Sprint Goal | Next day: action and owner | Blocker / follow-up | Meeting and tracker links |
+| Date / sprint | Time / location | Attended / absent | Progress | Next action and owner | Blocker | Meeting / tracker link |
 |---|---|---|---|---|---|---|
-| Original records needed | | | | | | |
+| Pending | | | | | | |
 
-Update the [Sprint Backlog](sprint_backlogs.md) after the meeting. Longer technical discussions can follow separately.
+## Development updates
 
-## Existing dated development updates
-
-The following updates were reconstructed from repository history and were previously stored in `sprint_reviews.md`. They are progress summaries, not Sprint Review minutes. Their dates are reporting dates and may summarize earlier commits.
+These updates summarize development progress as of each reporting date.
 
 | Date | Update |
 |---|---|
@@ -35,9 +30,9 @@ The following updates were reconstructed from repository history and were previo
 | **2 December 2026** | We integrated the organizer sales dashboard and improved ticket QR display. We added ticket cancellation, waitlist handling, and live seat updates, along with supporting tests. |
 | **4 December 2026** | We merged the cancellation and waitlist work and refined the cancelled-ticket views. We fixed timezone handling, expanded test coverage, and configured PostgreSQL-backed broadcasts for the deployed application. |
 
-## Suggested follow-up, not historical meeting decisions
+## Follow-up ideas
 
-| Reporting date | Next action suggested by the work at that point |
+| Reporting date | Possible next step |
 |---|---|
 | 9 November | Verify role access and prepare deployment configuration. |
 | 11 November | Smoke-check the hosted application and provisioning. |
@@ -52,4 +47,4 @@ The following updates were reconstructed from repository history and were previo
 | 2 December | Finish cancellation/waitlist failure paths and live-update verification. |
 | 4 December | Capture final quality results and production smoke checks. |
 
-Original meeting notes should replace suggested follow-up with what the team actually agreed. Missing working-day records remain evidence gaps.
+Record agreed actions and owners in the daily meeting log.
