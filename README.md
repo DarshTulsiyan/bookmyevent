@@ -188,6 +188,13 @@ Add the Stripe webhook endpoint in the Stripe dashboard pointing to `https://you
 
 [https://bookmyevent-v7g5.onrender.com](https://bookmyevent-v7g5.onrender.com)
 
+
+### Code Coverage
+
+**96.92% line coverage** (820/846 lines) and **92.03% branch coverage** (289/314 branches), verified using SimpleCov.
+
+![Code Coverage Report](docs/images/code-coverage.png)
+
 ## About
 
 Software Engineering Project 2.
