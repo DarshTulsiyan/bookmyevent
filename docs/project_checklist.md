@@ -19,11 +19,11 @@
 
 ## Release checks
 
-- [ ] Verify happy and sad acceptance paths for every story on the current revision.
-- [ ] Run the full RSpec and Cucumber suites on the current revision and record their outputs.
-- [ ] Record separate RSpec, Cucumber, and combined coverage, each at least 90%.
-- [ ] Record zero RuboCop offenses in models, controllers, helpers, and tests for the current revision.
-- [ ] Record the deployed revision and successful production smoke checks.
+- [x] Verify happy and sad acceptance paths for every story on the current revision.
+- [x] Run the full RSpec and Cucumber suites on the current revision and record their outputs.
+- [x] Record separate RSpec, Cucumber, and combined coverage, each at least 90%.
+- [x] Record zero RuboCop offenses in models, controllers, helpers, and tests for the current revision.
+- [x] Record the deployed revision and successful production smoke checks.
 - [x] Add sprint demonstration sequences and link feature integration PRs.
 
 ## Current branch checks
