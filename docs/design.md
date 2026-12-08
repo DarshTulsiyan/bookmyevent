@@ -7,7 +7,7 @@ There are three kinds of users:
 - **Organizers** create events, define ticket tiers (e.g. General, VIP) and check attendees in at the door.
 - **Admins** review events (approve / reject) and view all user accounts.
 
-**Tech stack:** Ruby on Rails 8.1, PostgreSQL, server-rendered ERB views, `bcrypt` (`has_secure_password`) for authentication, RSpec + Cucumber for tests, GitHub Actions for CI (`.github/workflows/ci.yml`), and Render for CD.
+**Tech stack:** Ruby on Rails 8.1, PostgreSQL, server-rendered ERB views with Hotwire (Turbo Drive, Turbo Streams, Stimulus), `bcrypt` (`has_secure_password`) for authentication, Stripe Sandbox for payments, ActionCable + Solid Cable for real-time WebSocket broadcasts, RSpec + Cucumber for tests, SimpleCov for coverage, GitHub Actions for CI (`.github/workflows/ci.yml`), and Render for CD.
 
 ---
 
@@ -32,28 +32,126 @@ flowchart LR
 
 ### Request flows
 
-Every request follows the same path: **route → controller (`current_user`, plus a role check where the page needs one, from `ApplicationController`) → model → view**. The main flows:
+Every request follows the same path: **route → controller (current_user + role check) → model/service → view**.
 
-| Flow | Request | Controller#action | Model work | Result |
+#### Authentication
+
+| Flow | Method + Path | Controller#action | Model work | Result |
 |---|---|---|---|---|
-| Home | `GET /` | `HomeController#index` | — | landing page |
-| Sign up | `POST /signup` | `UsersController#create` | create `User` (attendee / organizer) | logged in, home page |
-| Log in / out | `POST /login`, `DELETE /logout` | `SessionsController` | `User.authenticate_by` | session started / cleared |
-| Browse events | `GET /events`, `GET /events/:id` | `EventsController#index`, `#show` | `Event.approved.upcoming`, `visible_to?` | events list / event page |
-| Create / edit event | `POST /events`, `PATCH /events/:id` | `EventsController#create`, `#update` | create saves `Event` as `pending`; update keeps its status | event edit page |
-| Manage ticket tiers | `POST /events/:id/tiers`, `PATCH/DELETE /events/:id/tiers/:tier_id` | `TicketTiersController` | save / delete `TicketTier` | event edit page |
-| Approve / reject event | `PATCH /events/:id/approve`, `/reject` | `EventsController#approve`, `#reject` | `event.approve` / `event.reject` | pending events list |
-| Book tickets | `POST /bookings` | `BookingsController#create` | `Booking.place!` | My Tickets (or event page with error) |
-| View my tickets | `GET /my-tickets` | `TicketsController#index` | user's bookings with tickets | My Tickets page: compact ticket stubs with status and a **Show QR** button |
-| Ticket QR image | `GET /my-tickets/:id/qr` | `TicketsController#qr` | current user's ticket on a confirmed booking (404 otherwise) | SVG QR code, `Cache-Control: no-store` |
-| Check-in page | `GET /events/:event_id/check-in` | `CheckInsController#show` | attendance counts, event's tickets | scanner, search box, dashboard |
-| Scan a QR code | `POST /events/:event_id/check-in/qr` | `CheckInsController#qr` | `Ticket.find_by_qr_credential` → `TicketCheckInService.call` | result panel (HTML fragment) |
-| Live status | `GET /events/:event_id/check-in/status?since=` | `CheckInsController#status` | event totals, ids of tickets checked in since the cursor | JSON polled every 5 s by the check-in page |
-| Find by Ticket ID / attendee | `GET /events/:event_id/check-in/search?q=` | `CheckInsController#search` | ticket by ID, or event bookings by purchaser name / email | ticket page, or matching attendees |
-| View one ticket | `GET /events/:event_id/check-in/tickets/:ticket_id` | `CheckInsController#ticket` | ticket scoped to the event | ticket details with **CHECK IN** button |
-| Manual check-in | `POST /events/:event_id/check-in/tickets/:ticket_id` | `CheckInsController#create` | `TicketCheckInService.call` | ticket or search page with result |
-| My account | `GET /account` | `HomeController#account` | organizer's events | account page |
-| Admin overview | `GET /admin`, `/admin/users`, `/admin/events/*` | `AdminController` | counts, users, events by status | admin pages |
+| Sign up | `GET /signup` | `UsersController#new` | — | Sign-up form |
+| Sign up | `POST /signup` | `UsersController#create` | `User.create!` role: attendee or organizer | Logged in, redirect to home |
+| Log in | `GET /login` | `SessionsController#new` | — | Login form |
+| Log in | `POST /login` | `SessionsController#create` | `User.authenticate_by` | Session set, redirect home |
+| Log out | `DELETE /logout` | `SessionsController#destroy` | Session cleared | Redirect to home |
+| Request admin access | `GET /admin-access-requests/new` | `AdminAccessRequestsController#new` | — | Request form |
+| Submit admin access request | `POST /admin-access-requests` | `AdminAccessRequestsController#create` | `AdminAccessRequest.create!` status: pending | Confirmation page |
+| Approve access request | `PATCH /admin/access-requests/:id/approve` | `Admin::AccessRequestsController#approve` | Update status approved, create `User` with role admin | Admin access requests list |
+| Reject access request | `PATCH /admin/access-requests/:id/reject` | `Admin::AccessRequestsController#reject` | Update status rejected, store reviewer note | Admin access requests list |
+
+#### Events (public)
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Browse events | `GET /` or `GET /events` | `EventsController#index` | `Event.approved.upcoming` | Events listing with search, sort, grid/list toggle |
+| View event | `GET /events/:id` | `EventsController#show` | Load event + tiers + waitlist state | Event page with booking form or sold-out/waitlist controls |
+
+#### Events (organizer)
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| New event form | `GET /events/new` | `EventsController#new` | — | Event creation form |
+| Create event | `POST /events` | `EventsController#create` | `Event.create!` status: draft | Event edit page |
+| Edit event form | `GET /events/:id/edit` | `EventsController#edit` | Load event (organizer only) | Event edit form + tier management |
+| Update event | `PATCH /events/:id` | `EventsController#update` | `event.update!` | Event edit page |
+| Submit for review | `PATCH /events/:id/submit_for_review` | `EventsController#submit_for_review` | Upload authorization doc, set status: pending | Event edit page |
+| Withdraw for editing | `PATCH /events/:id/withdraw_for_editing` | `EventsController#withdraw_for_editing` | Set status: draft, clear rejection reason | Event edit page |
+| View authorization document | `GET /events/:id/authorization_document` | `EventsController#authorization_document` | Active Storage redirect — organizer + admin only | Inline PDF/image or download |
+
+#### Ticket Tiers (organizer)
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Add tier | `POST /events/:id/tiers` | `TicketTiersController#create` | `TicketTier.create!` capacity, price | Tier row via Turbo Stream |
+| Update tier | `PATCH /events/:id/tiers/:tier_id` | `TicketTiersController#update` | `tier.update!` | Updated tier row via Turbo Stream |
+| Delete tier | `DELETE /events/:id/tiers/:tier_id` | `TicketTiersController#destroy` | `tier.destroy!` (blocked if tickets sold) | Remove tier row via Turbo Stream |
+
+#### Events (admin)
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Approve event | `PATCH /events/:id/approve` | `EventsController#approve` | `event.approve` → status: approved | Pending events list |
+| Reject event | `PATCH /events/:id/reject` | `EventsController#reject` | `event.reject(reason)` → status: rejected | Pending events list |
+
+#### Bookings
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Book tickets (free) | `POST /bookings` | `BookingsController#create` | `Booking.reserve!` → confirmed booking + tickets + `tickets_sold++` | Redirect to My Tickets |
+| Book tickets (paid) | `POST /bookings` | `BookingsController#create` | `Booking.reserve!` → pending_payment booking + booking_items; seats held via `reserved_quantity` | Redirect to Stripe Checkout |
+| View booking | `GET /bookings/:id` | `BookingsController#show` | Load booking + items (owner only) | Booking confirmation/receipt page |
+| Go to Stripe checkout | `POST /bookings/:id/checkout` | `BookingsController#checkout` | `StripeCheckout` — retrieve or create Checkout Session | Redirect to Stripe |
+| Cancel pending checkout | `DELETE /bookings/:id/cancel` | `BookingsController#cancel` | `StripeCheckoutCancellation` — expire Stripe session, cancel booking, release seats, re-trigger waitlist | Redirect to booking page |
+| Stripe webhook | `POST /stripe/webhook` | `StripeWebhooksController#create` | `StripeWebhookHandler` — idempotency check via `StripeWebhookEvent`; on `checkout.session.completed`: `booking.apply_stripe_session!` → create tickets + `tickets_sold++` + confirm; on `checkout.session.expired`: set expired + release seat + re-trigger waitlist | 200 OK |
+
+#### Tickets
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Book single-tier ticket (shortcut) | `POST /tickets` | `TicketsController#create` | `Booking.reserve!` (single tier) | Redirect to Stripe or My Tickets |
+| Cancel confirmed ticket | `DELETE /tickets/:id/cancel` | `TicketsController#cancel` | `TicketCanceller` — Stripe partial refund (paid only), `ticket.cancelled_at`, `tickets_sold--`, booking cancelled if last ticket, `WaitlistNotifier.call` | Redirect to My Tickets |
+| View My Tickets | `GET /my-tickets` | `TicketsController#index` | Load confirmed + pending + cancelled bookings for current user | My Tickets wallet with All/Upcoming/Past/Cancelled tabs |
+| Ticket QR image | `GET /my-tickets/:id/qr` | `TicketsController#qr` | Load ticket (confirmed booking, current user only), `Cache-Control: no-store` | SVG QR code |
+
+#### Waitlist
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Join waitlist | `POST /waitlist_entries` | `WaitlistEntriesController#create` | `WaitlistEntry.create!` status: waiting | Redirect to event page |
+| Leave waitlist | `DELETE /waitlist_entries/:id` | `WaitlistEntriesController#destroy` | `entry.update!(status: :abandoned)` | Redirect to event page |
+
+#### Check-in (organizer)
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Check-in dashboard | `GET /events/:id/check-in` | `CheckInsController#show` | Load attendance counts + ticket list (organizer only) | Scanner + search dashboard |
+| Scan QR code | `POST /events/:id/check-in/qr` | `CheckInsController#qr` | `Ticket.find_by_qr_credential` → `TicketCheckInService.call` | Result panel (Turbo Stream) |
+| Live status poll | `GET /events/:id/check-in/status?since=` | `CheckInsController#status` | Event totals + tickets checked in since cursor | JSON (polled every 5 s) |
+| Search by Ticket ID / attendee | `GET /events/:id/check-in/search?q=` | `CheckInsController#search` | Ticket by ID or confirmed bookings by purchaser name/email (this event only) | Ticket detail page or attendee list |
+| View ticket for check-in | `GET /events/:id/check-in/tickets/:ticket_id` | `CheckInsController#ticket` | Load ticket scoped to this event (organizer only) | Ticket details + CHECK IN button |
+| Manual check-in | `POST /events/:id/check-in/tickets/:ticket_id` | `CheckInsController#create` | `TicketCheckInService.call` | Ticket page or search page with result |
+
+#### Organizer dashboard
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Organizer dashboard | `GET /organizer` | `OrganizerController#dashboard` | Organizer's events with attendance counts | Dashboard listing |
+
+#### Admin
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| Admin overview | `GET /admin` | `AdminController#dashboard` | Totals by event status and user role | Stats dashboard |
+| Users list | `GET /admin/users` | `AdminController#users` | All users with role and status | Users table |
+| Pending events | `GET /admin/events/pending` | `AdminController#pending_events` | Events with status: pending | Pending review list |
+| Published events | `GET /admin/events/published` | `AdminController#published_events` | Events with status: approved | Published list |
+| Rejected events | `GET /admin/events/rejected` | `AdminController#rejected_events` | Events with status: rejected | Rejected list |
+| Access requests list | `GET /admin/access-requests` | `Admin::AccessRequestsController#index` | All admin access requests | Requests list |
+| View access request | `GET /admin/access-requests/:id` | `Admin::AccessRequestsController#show` | Single access request | Request detail page |
+
+#### Account
+
+| Flow | Method + Path | Controller#action | Model work | Result |
+|---|---|---|---|---|
+| My account | `GET /account` | `HomeController#account` | Current user; organizer's events | Account page |
+
+#### System
+
+| Flow | Method + Path | Controller#action | Result |
+|---|---|---|---|
+| Health check | `GET /up` | `Rails::HealthController#show` | 200 if app boots, 500 otherwise |
+| ActionCable WebSocket | `GET /cable` (upgraded to WS) | ActionCable | Real-time seat/ticket/toast broadcasts |
+
+---
 
 ### 1.1 Data model
 
@@ -61,99 +159,218 @@ Every request follows the same path: **route → controller (`current_user`, plu
 erDiagram
     USER ||--o{ EVENT : "organizes"
     USER ||--o{ BOOKING : "makes"
+    USER ||--o{ WAITLIST_ENTRY : "joins"
+    USER ||--o{ ADMIN_ACCESS_REQUEST : "reviewed by"
     EVENT ||--o{ TICKET_TIER : "has"
     EVENT ||--o{ BOOKING : "receives"
-    BOOKING ||--|{ TICKET : "has many"
+    EVENT ||--o{ WAITLIST_ENTRY : "has"
+    BOOKING ||--|{ BOOKING_ITEM : "has"
+    BOOKING ||--|{ TICKET : "has"
+    BOOKING ||--o| WAITLIST_ENTRY : "originated from"
+    TICKET_TIER ||--o{ BOOKING_ITEM : "referenced by"
     TICKET_TIER ||--o{ TICKET : "issues"
-    USER |o--o{ TICKET : "checked in"
+    TICKET_TIER ||--o{ WAITLIST_ENTRY : "queued for"
+    USER |o--o{ TICKET : "checks in"
 
     USER {
-        bigint id
+        bigint id PK
         string name
         string email "unique, case-insensitive"
         string password_digest
-        int role "attendee | organizer | admin"
-        bool suspended
+        int role "0 attendee 1 organizer 2 admin 3 sudo"
+        boolean suspended
+        boolean admin_access_request_reviewer
     }
+
+    ADMIN_ACCESS_REQUEST {
+        bigint id PK
+        bigint reviewed_by_id FK
+        string name
+        string email
+        text reason
+        string password_digest
+        int status "0 pending 1 approved 2 rejected"
+        text reviewer_note
+        datetime reviewed_at
+    }
+
     EVENT {
-        bigint id
-        bigint organizer_id
+        bigint id PK
+        bigint organizer_id FK
         string title
         text description
         string venue
         datetime starts_at
         int total_capacity
-        int status "pending | approved | rejected"
+        int status "0 pending 1 approved 2 rejected 3 draft"
+        text rejection_reason
+        string authorization_document "Active Storage attachment"
     }
+
     TICKET_TIER {
-        bigint id
-        bigint event_id
+        bigint id PK
+        bigint event_id FK
         string name "unique per event"
         int capacity
-        int tickets_sold
+        int tickets_sold "default 0"
+        int price_cents "default 0, 0 means free"
     }
+
     BOOKING {
-        bigint id
-        bigint user_id
-        bigint event_id
+        bigint id PK
+        bigint user_id FK
+        bigint event_id FK
+        string status "pending_payment confirmed cancelled expired"
+        bigint total_cents
+        string currency "default usd"
+        datetime expires_at "required when pending_payment"
+        datetime confirmed_at
+        string stripe_checkout_session_id "unique, nullable"
+        string stripe_payment_intent_id "unique, nullable"
+        datetime cancelled_at
     }
+
+    BOOKING_ITEM {
+        bigint id PK
+        bigint booking_id FK
+        bigint ticket_tier_id FK
+        string tier_name "snapshot at booking time"
+        int quantity
+        int unit_price_cents "snapshot at booking time"
+    }
+
     TICKET {
-        bigint id
-        bigint booking_id
-        bigint ticket_tier_id
-        string qr_nonce "unique, random"
-        string qr_token_digest "unique, SHA-256 of QR credential"
-        datetime checked_in_at "NULL = not checked in"
-        bigint checked_in_by_id "organizer who checked it in"
+        bigint id PK
+        bigint booking_id FK
+        bigint ticket_tier_id FK
+        bigint checked_in_by_id FK
+        string qr_nonce "unique 144-bit random"
+        string qr_token_digest "unique SHA-256 hex"
+        datetime checked_in_at
+        datetime cancelled_at
+    }
+
+    WAITLIST_ENTRY {
+        bigint id PK
+        bigint user_id FK
+        bigint event_id FK
+        bigint ticket_tier_id FK
+        bigint booking_id FK "nullable"
+        int status "0 waiting 1 notified 2 converted 3 abandoned"
+    }
+
+    STRIPE_WEBHOOK_EVENT {
+        bigint id PK
+        string stripe_event_id "unique, idempotency guard"
+        string event_type
+        datetime processed_at
     }
 ```
 
-### 1.2 Models (`app/models`)
+**Key computed value — `seats_left` (not stored):**
+```
+seats_left = capacity - tickets_sold - reserved_quantity
+reserved_quantity = SUM(booking_items.quantity)
+                    WHERE booking.status = 'pending_payment'
+                    AND   booking.expires_at > NOW()
+```
 
-| Model | Responsibility |
-|---|---|
-| `User` | Account and role (`attendee`, `organizer`, `admin`). Secure password, normalized unique email, `suspended` flag. Has organized events, bookings, and tickets through bookings. |
-| `Event` | An event created by an organizer. Status lifecycle `pending → approved / rejected` (`approve`, `reject`). Visibility rule `visible_to?(user)`: approved events are public; others are visible only to their organizer and admins. Validates future start time, and that tier capacities fit in `total_capacity`. |
-| `TicketTier` | A category of seats for an event (e.g. VIP). Tracks `capacity` and `tickets_sold`; exposes `seats_left` and `sold_out?`. Tier capacities may not exceed the event capacity, and capacity can't drop below tickets already sold. |
-| `Booking` | One checkout by one attendee for one event. Belongs to a user and an event, and **has many tickets** — one per seat booked, possibly across several tiers (e.g. 2 General + 1 VIP = 3 tickets). `Booking.place!` is the single entry point for buying tickets. Its `id` is the user-facing **Booking ID**. |
-| `Ticket` | One seat. Belongs to a booking and a tier; its `id` (shown as `ticket_code`, e.g. `#00042`) is the user-facing **Ticket ID**. Validates that its tier belongs to the booking's event. Gets its own QR credential when created (`qr_credential`, looked up with `find_by_qr_credential`). Records `checked_in_at` and `checked_in_by` when admitted. |
-| `TicketQrCredential` | Creates and checks ticket QR credentials (see 3.9). Stores only a nonce and a digest per ticket. |
+**Database check constraints:**
+- `admin_access_requests.status IN (0,1,2)`
+- `users.role IN (0,1,2,3)`
+- `events.status IN (0,1,2,3)` and `total_capacity > 0`
+- `ticket_tiers.capacity > 0`, `price_cents >= 0`, `0 <= tickets_sold <= capacity`
+- `bookings.status IN ('pending_payment','confirmed','cancelled','expired')`, `total_cents >= 0`, pending_payment requires `expires_at NOT NULL`
+- `booking_items.quantity > 0`, `unit_price_cents >= 0`
+- `tickets.qr_token_digest` length = 64, `checked_in_by_id IS NULL OR checked_in_at IS NOT NULL`
+- `waitlist_entries.status IN (0,1,2,3)`
 
-**Services (`app/services`):** `TicketCheckInService` is the only code that checks a ticket in. QR scans, Ticket ID check-ins and attendee-search check-ins all call it. It returns one of `checked_in`, `already_checked_in`, `invalid_ticket`, `wrong_event`, `not_valid` or `unauthorized`.
+---
 
-### 1.3 Controllers (`app/controllers`)
+---
 
-| Controller | Responsibility |
-|---|---|
-| `ApplicationController` | `current_user` from the session (suspended users are logged out); role filters `logged_in_only`, `attendee_only`, `organizer_only`, `admin_only`. |
-| `UsersController` | Sign up. Role is checked against an allowlist (`attendee`, `organizer`) — admins can't self-register. |
-| `SessionsController` | Log in / log out; login is rate-limited (10 attempts / 3 min). |
-| `HomeController` | Landing page and **My account** (organizers see their events here). |
-| `EventsController` | Public list of approved upcoming events and event pages; organizers create / edit their own events; admins `approve` / `reject`. |
-| `TicketTiersController` | Organizers add / edit / delete tiers on their own events; a tier with sold tickets can't be deleted. |
-| `BookingsController` | Turns the booking form into a call to `Booking.place!` and reports success or errors. |
-| `TicketsController` | **My Tickets**: an attendee's bookings with their Ticket IDs, one QR code per ticket and each ticket's check-in status. |
-| `CheckInsController` | **Event check-in** for the event's organizer only. Includes the attendance dashboard, QR scan endpoint, Ticket ID lookup, attendee search and manual check-in. Any other user gets 404. Check-in endpoints are rate limited. |
-| `AdminController` | Dashboard with counts, user list, and pending / published / rejected event lists. |
+## 1a. Payment flow (Stripe Sandbox)
 
-### 1.4 Main interactions
+```mermaid
+sequenceDiagram
+    participant A as Attendee
+    participant App as Rails App
+    participant Stripe
 
-- **Event lifecycle:** organizer creates event (`pending`) → adds tiers → admin approves (`approved`, now public and bookable) or rejects (`rejected`). Status can only change while `pending`, and the change happens under a row lock so two admins can't act on the same event at once.
-- **Booking:** attendee opens an approved event → picks quantities per tier → `BookingsController#create` → `Booking.place!` creates one `Booking` and one `Ticket` per seat, and increments each tier's `tickets_sold` → redirect to My Tickets.
-- **Check-in:** each ticket has its own QR code, so one buyer can hand a booking's tickets to different people. At the door, the organizer either scans the QR with a phone camera, or enters the Ticket ID / searches the purchaser and presses **CHECK IN**. All three paths go through `TicketCheckInService`. It checks in exactly one ticket, never the whole booking.
+    A->>App: POST /bookings (paid tier)
+    App->>App: Booking.reserve! — creates pending_payment booking + booking_items
+    App->>Stripe: StripeCheckout — create Checkout Session (expires_at = 35 min)
+    App->>A: Redirect to Stripe Checkout
+    A->>Stripe: Enters card details and pays
+    Stripe->>App: POST /stripe/webhooks (checkout.session.completed)
+    App->>App: StripeWebhookHandler — idempotency check
+    App->>App: booking.apply_stripe_session! — create tickets, increment tickets_sold, confirm booking
+    App->>A: My Tickets shows confirmed booking
+
+    A->>Stripe: Clicks Back / Cancel without paying
+    Stripe->>App: POST /stripe/webhooks (checkout.session.expired)
+    App->>App: booking.apply_stripe_session! — set status expired
+    App->>App: handle_waitlist_on_status_change — release seat, re-promote waitlist
+```
+
+---
+
+## 1b. Per-ticket cancellation flow
 
 ```mermaid
 flowchart TD
-    QR["Attendee's ticket QR"] --> Scanner["Phone scanner<br/>(html5-qrcode, rear camera)"]
-    Scanner -->|"POST qr_token"| Find["Ticket.find_by_qr_credential<br/>(digest lookup)"]
-    TID["Ticket ID"] --> Scoped["Ticket lookup scoped to this event"]
-    Search["Purchaser name / email"] --> Scoped
-    Find --> Svc
-    Scoped -->|"organizer presses CHECK IN"| Svc["TicketCheckInService"]
-    Svc --> Auth["Organizer owns event · ticket belongs to event ·<br/>booking confirmed · event approved"]
-    Auth --> Upd["Conditional UPDATE<br/>WHERE checked_in_at IS NULL"]
-    Upd --> DB[(PostgreSQL)]
+    A[Attendee clicks Cancel ticket] --> B{ticket.cancellable?}
+    B -- No --> C[Show error message]
+    B -- Yes --> D[TicketCanceller.call]
+    D --> E[Lock: ticket → booking → tier]
+    E --> F{Paid ticket?}
+    F -- Yes --> G[Stripe refund via idempotency key]
+    G -- Fails --> H[Raise RefundFailed — no DB changes]
+    F -- No --> I[ticket.update! cancelled_at]
+    G -- OK --> I
+    I --> J[tier.tickets_sold -= 1]
+    J --> K[booking_item.quantity -= 1 or destroy]
+    K --> L{Last active ticket?}
+    L -- Yes --> M[booking cancelled]
+    L -- No --> N[Booking stays confirmed]
+    M --> O[WaitlistNotifier.call tier]
+    N --> O
+    O --> P[Promote next waiting attendee]
 ```
+
+---
+
+## 1c. Waitlist flow
+
+```mermaid
+flowchart TD
+    Join[Attendee joins waitlist] --> WE[WaitlistEntry created status=waiting]
+    Cancel[Ticket cancelled or checkout expired] --> WN[WaitlistNotifier.call tier]
+    WN --> Next[Find first waiting entry FIFO by created_at]
+    Next --> Free{Free tier?}
+    Free -- Yes --> FC[Booking.create! confirmed + Ticket + tickets_sold++]
+    FC --> Conv[entry.status = converted]
+    Free -- No --> PP[Booking.create! pending_payment expires_at = 35min]
+    PP --> Notif[entry.status = notified]
+    Notif --> Banner[Site-wide checkout banner via Turbo Streams]
+    PP --> Expire{Pays within 35 min?}
+    Expire -- Yes --> Webhook[Stripe webhook confirms booking]
+    Webhook --> Conv2[entry.status = converted]
+    Expire -- No --> Abandon[entry.status = abandoned]
+    Abandon --> WN2[WaitlistNotifier.call tier — promote next]
+```
+
+---
+
+## 1d. Live update channels (Turbo Streams + ActionCable)
+
+| Stream name | Subscribed on | Broadcast when | Payload |
+|---|---|---|---|
+| `event_{id}_seats` | Event show page | `tickets_sold` changes on a tier; pending booking created or status changes | Replace `tier_seats_{tier_id}` partial |
+| `user_{id}_tickets` | My Tickets page and layout | Ticket `cancelled_at` changes | Replace `ticket_row_{ticket_id}` partial |
+| `user_{id}_notifications` | Layout (all pages) | Waitlist promotion | Append toast partial to `#toasts` |
+
+Production uses Solid Cable (`adapter: postgresql`) to share broadcasts across Puma workers. Development uses `async` (single-process only).
 
 ---
 
@@ -181,17 +398,40 @@ The navigation bar changes by role: everyone sees **BookMyEvent** (home) and **E
 
 ### 2.2 Key workflows
 
-1. **Organizer publishes an event:** sign up as organizer → Create event → add ticket tiers → wait for approval (status shown on My account).
-2. **Admin reviews:** Admin dashboard → Events awaiting approval → Approve or Reject (directly in the list, or from the event page).
-3. **Attendee books:** Events → open event → choose quantities in one or more tiers → Book → My Tickets shows the Booking ID and one Ticket ID per seat. Sold-out tiers show "Sold Out" instead of a quantity box.
-4. **Organizer checks attendees in:** My account, the event edit page, or the event page → **Check In Attendees** (approved events only).
-   - **Scan QR:** tap Start scanning → point the phone at the attendee's QR → see the result → tap **Scan Next**.
-   - **Enter / Search Ticket:** type a Ticket ID (e.g. `#00042`) or the purchaser's name or email → review the ticket → press **CHECK IN**.
-   - **Results:** ✓ CHECKED IN (with the booking's "x / y tickets checked in" and the time), ⚠ ALREADY CHECKED IN (with the original time), ✕ INVALID TICKET, ✕ WRONG EVENT, or ✕ TICKET NOT VALID.
+1. **Organizer publishes an event:** Sign up as organizer → Create event (title, venue, date, capacity) → Add ticket tiers (name, capacity, price) → Upload venue booking proof → Submit for review → Wait for admin approval (status visible on My account). If rejected, update the submission and resubmit.
 
-### 2.3 Mock-ups
+2. **Admin reviews an event:** Admin dashboard → Events → Pending → open event → preview authorization document → Approve (publishes immediately) or Reject (enter a reason; organizer is notified and can resubmit).
 
-_To be added._
+3. **Attendee books a free ticket:** Events → open event → set quantities → Book tickets → booking confirmed immediately → My Tickets shows Booking ID and one Ticket ID per seat.
+
+4. **Attendee books a paid ticket:** Events → open event → set quantities → Book tickets → redirected to Stripe Checkout → enter card details → pay → Stripe webhook fires → booking confirmed, tickets issued → My Tickets shows confirmed booking.
+   - If the attendee clicks Back or Cancel on Stripe without paying: they land on the booking page. Click **Cancel checkout** to release the seat immediately, or wait — the reservation expires automatically after 35 minutes.
+
+5. **Attendee cancels a confirmed ticket:** My Tickets → expand ticket list → Cancel ticket.
+   - **Free ticket:** cancelled immediately, seat released.
+   - **Paid ticket:** Stripe partial refund issued first; if the refund fails, the cancellation is aborted and the seat is not lost. On success, `tickets_sold` decrements, the seat is released, and the waitlist is notified.
+   - If the cancelled ticket was the last active ticket in the booking, the booking itself is cancelled and moves to the Cancelled tab.
+
+6. **Attendee cancels a pending checkout:** My Tickets → Pending checkouts → Open booking → Cancel checkout. The Stripe Checkout Session is expired, the booking is cancelled, and the reserved seat is released immediately (triggering waitlist promotion).
+
+7. **Attendee joins the waitlist and is promoted:**
+   - Sold-out tier shows **Join waitlist** → click it → added to the FIFO queue.
+   - When a seat opens (cancellation or checkout expiry):
+     - **Free tier:** a confirmed ticket is created immediately and appears in My Tickets. An in-app toast notifies the attendee.
+     - **Paid tier:** a 35-minute reservation is created. A banner appears on every page of the site with a **Complete checkout** button and countdown. The attendee must pay within 35 minutes or the seat is released to the next person in the queue.
+   - To leave the waitlist: event page → **Leave** button next to the tier.
+
+8. **Organizer checks attendees in:** Event page or My account → **Check In Attendees** (approved events only).
+   - **Scan QR:** tap Start scanning → point phone camera at attendee's QR → result appears automatically → tap **Scan Next**.
+   - **Ticket ID / attendee search:** type a Ticket ID (e.g. `#00042`) or attendee name/email → select the ticket → press **CHECK IN**.
+   - **Results:** ✓ CHECKED IN (with "x / y tickets checked in" and timestamp), ⚠ ALREADY CHECKED IN (original time shown), ✕ INVALID TICKET, ✕ WRONG EVENT, ✕ NOT VALID.
+   - Counts and ticket list update live every 5 seconds across all devices scanning for the same event.
+
+10. **Discovering similar events (recommender system):** When an attendee or visitor opens an event page, a **Similar Events** section appears at the bottom showing up to 4 other approved, upcoming events with seats available. Events are ranked by TF-IDF cosine similarity on their title and description text — title terms are weighted double. The section is hidden if no similar events exist. Clicking a card navigates to that event's page. No user action is needed; it is fully automatic.
+
+9. **Requesting admin access:** Navigate to `/admin-access-requests/new` → fill in name, email, password, and reason → submit. A designated admin reviewer sees the request in the Admin → Access Requests queue → reviews and approves (creates the account) or rejects (with a note). After approval the applicant can log in immediately with the email and password they chose.
+
+
 
 ---
 

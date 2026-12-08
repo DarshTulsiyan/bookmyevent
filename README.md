@@ -1,48 +1,79 @@
 # BookMyEvent
 
-BookMyEvent is an event booking application built with Ruby on Rails. Organizers create events and ticket tiers, admins approve or reject events, and attendees browse approved events and book tickets.
+BookMyEvent is a Ruby on Rails web application for publishing events and booking tickets. Organizers create events and ticket tiers, admins review and approve them, and attendees browse, book, and manage their tickets.
 
-## Main Features
+## Features
 
-- Register and log in as an attendee or organizer.
-- Create and edit events as their organizer.
-- Add, update, and remove ticket tiers within event capacity limits.
-- Review pending events and approve or reject them as an admin.
-- Browse approved upcoming events and view available seats.
-- Book multiple tickets across available tiers in one booking.
-- View personal bookings and individual Ticket IDs on the My Tickets page.
-- Show a separate QR code and check-in status for every ticket, so tickets in one booking can be handed to different people.
-- Check in attendees as an organizer by scanning QR codes with a phone camera, entering a Ticket ID, or searching the purchaser's name or email.
-- Display sold-out tiers and prevent bookings beyond capacity.
-- Show validation errors and booking feedback.
-- Provide a development sudo account for accessing all three role workspaces.
+- Sign up as an attendee or organizer; admin accounts provisioned via seed.
+- Organizers create events with ticket tiers (free or paid) and upload venue proof for admin review.
+- Admins approve or reject events with a reason; approved events are published to the public listing.
+- Attendees browse, search, sort, and filter approved events; book one or more tiers in a single checkout.
+- **Free bookings** confirm immediately with one ticket per seat.
+- **Paid bookings** go through Stripe Sandbox Checkout; seats are held for 35 minutes while payment is in progress.
+- Attendees view all bookings and individual ticket QR codes on My Tickets.
+- Per-ticket cancellation with automatic partial Stripe refund for paid tickets.
+- Waitlist for sold-out tiers: free tier promotions auto-confirm; paid tier promotions hold the seat for 35 minutes with a site-wide checkout banner.
+- Live seat count updates and waitlist notifications via Turbo Streams and ActionCable WebSockets.
+- Organizers check in attendees by scanning QR codes, entering a Ticket ID, or searching by name or email.
+- Duplicate check-in prevention with atomic conditional `UPDATE`.
+- Recommender system showing similar events on each event page.
+- Light/dark theme, responsive layout, mobile navigation, and live event search.
+- Development sudo account with access to all three role workspaces.
+
+## Documentation
+
+| Document | Location |
+|---|---|
+| This README (Technical setup and deployment) | `README.md` |
+| System architecture and design decisions | `docs/design.md` |
+| User guide (all roles) | `docs/user_guide.md` |
+| Architecture Decision Records | `docs/adr/` |
+| Debug pointers | `docs/debug_pointers.md` |
+| Product backlog | `docs/backlog.md` |
+| User stories | `docs/user_stories.md` |
 
 ## Requirements
 
 - Ruby **4.0.6**
-- Ruby on Rails **8.1.4** (installed through Bundler)
+- Ruby on Rails **8.1.4**
 - Bundler **4.0.23**
-- PostgreSQL installed and running
+- PostgreSQL (running locally or via `DATABASE_URL`)
+- [Stripe CLI](https://stripe.com/docs/stripe-cli) for local webhook forwarding (paid features only)
 
-The required gem versions are recorded in `Gemfile.lock`.
+## Environment Variables
+
+| Variable | Required | Description |
+|---|---|---|
+| `SECRET_KEY_BASE` | Production | Rails secret key. Rotating this invalidates all existing QR codes. |
+| `STRIPE_SECRET_KEY` | Paid features | Stripe sandbox secret key (`sk_test_...`). |
+| `STRIPE_WEBHOOK_SECRET` | Paid features | Webhook signing secret from `stripe listen` or the Stripe dashboard (`whsec_...`). |
+| `APP_BASE_URL` | Paid features | Full base URL used to build Stripe success/cancel redirect URLs (e.g. `https://bookmyevent-v7g5.onrender.com`). |
+| `DEV_DATABASE_URL` | Development (optional) | Override the default local PostgreSQL connection for development. |
+| `DATABASE_URL` | Production | Full PostgreSQL connection string on Render. |
+| `ADMIN_EMAIL` | Production (first deploy) | Email for the initial admin account. Remove after first seed. |
+| `ADMIN_PASSWORD` | Production (first deploy) | Password for the initial admin account. Remove after first seed. |
+| `ADMIN_NAME` | Production (optional) | Display name for the initial admin. Defaults to `BookMyEvent Admin`. |
+
+Create a `.env` file in the project root for local development (this file is not committed):
+
+```
+STRIPE_SECRET_KEY=sk_test_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+APP_BASE_URL=http://localhost:3000
+```
 
 ## Installation and Setup
 
-### 1. Open the project
-
-Clone the repository using its GitHub URL, then enter the project directory:
+### 1. Clone and enter the project
 
 ```bash
+git clone https://github.com/DarshTulsiyan/bookmyevent.git
 cd bookmyevent
 ```
 
-Confirm that the correct Ruby version is active:
+### 2. Install Ruby and dependencies
 
-```bash
-ruby -v
-```
-
-### 2. Install dependencies
+Confirm the correct Ruby version is active (`ruby -v` should show `4.0.6`). Then install gems:
 
 ```bash
 gem install bundler -v 4.0.23
@@ -51,7 +82,7 @@ bundle _4.0.23_ install
 
 ### 3. Start PostgreSQL
 
-If PostgreSQL is not installed on macOS, install and start it with Homebrew:
+On macOS with Homebrew:
 
 ```bash
 brew install postgresql@16
@@ -64,56 +95,41 @@ If PostgreSQL is already installed, start your existing server instead.
 
 ```bash
 bin/rails db:prepare
-```
-
-By default, the app uses the local PostgreSQL server with these databases:
-
-- Development: `bookmyevent_development`
-- Test: `bookmyevent_test`
-
-Connection settings are in `config/database.yml`. For a different development server, set `DEV_DATABASE_URL` in an untracked `.env` file.
-
-### 5. Set up admin access
-
-The development seed provisions the local admin and sudo accounts:
-
-```bash
 bin/rails db:seed
 ```
 
-Obtain the seeded login details privately from the project maintainer. Public signup only creates attendee or organizer accounts. These default local accounts are not provisioned in production.
+`db:prepare` creates the databases and runs all migrations. `db:seed` provisions the local admin and sudo accounts:
 
-The local sudo account can open attendee, organizer, and admin workspaces. Organizer event management remains scoped to events owned by that account. Its development-only credentials are not used in production.
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@bookmyevent.com` | `admin@123` |
+| Sudo | `sudo_user@bookmyevent.com` | `sudo@123` |
+
+These credentials are for local development only and are never provisioned in production.
+
+### 5. Set up Stripe (paid ticket features)
+
+Install the [Stripe CLI](https://stripe.com/docs/stripe-cli), then in a separate terminal:
+
+```bash
+stripe listen --forward-to localhost:3000/stripe/webhooks
+```
+
+Copy the `whsec_...` signing secret it prints and add it to your `.env` file as `STRIPE_WEBHOOK_SECRET`.
 
 ## Running the Application
 
-Start the Rails development server:
-
 ```bash
-bin/rails server
+bin/dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in a browser. Press `Ctrl+C` in the terminal to stop the server.
+Open [http://localhost:3000](http://localhost:3000). Press `Ctrl+C` to stop.
 
-## Using the Application
-
-- **Organizers:** Create an event, add ticket tiers on its edit page, and wait for admin approval.
-- **Admins:** Open the Admin dashboard to review pending events and approve or reject them.
-- **Attendees:** Browse Events, select ticket quantities, and book. View the resulting bookings and Ticket IDs under My Tickets.
-
-### Attendee check-in
-
-Each ticket has its own static QR code holding an opaque random credential (no IDs or personal data). Only a SHA-256 digest of it is stored. The credential is an HMAC keyed from `SECRET_KEY_BASE`, so rotating that key changes every ticket's QR code.
-
-Organizers open **Check In Attendees** from an approved event (`/events/:id/check-in`). Only the event's organizer can open it. Every admission goes through `TicketCheckInService`, which checks in one ticket at most once, atomically. The phone camera scanner needs HTTPS (or `localhost`). The check-in endpoints are rate limited with Rails `rate_limit`. In production that uses `config.cache_store`, which is in-memory and per-process, so use a shared cache store if you run several processes.
-
-Only approved upcoming events appear in public listings. Full tiers show **Sold Out**. If seats sell out before a booking is submitted, the app displays an error without creating a partial booking.
+For live Stripe webhook forwarding during development, run `stripe listen ...` in a second terminal (see above).
 
 ## Running Tests
 
-The project uses RSpec for model and request tests, and Cucumber for user acceptance scenarios. PostgreSQL must be running, and tests must use a separate test database.
-
-Prepare the test database and run both suites:
+Prepare the test database, then run both suites:
 
 ```bash
 RAILS_ENV=test bin/rails db:prepare
@@ -121,40 +137,57 @@ bundle exec rspec
 bundle exec cucumber
 ```
 
-To run a specific test file or feature:
+Run a specific file or feature:
 
 ```bash
-bundle exec rspec spec/models/event_spec.rb
-bundle exec rspec spec/requests/sold_out_spec.rb
-bundle exec cucumber features/event_approval.feature
-bundle exec cucumber features/sold_out.feature
+bundle exec rspec spec/services/ticket_canceller_spec.rb
+bundle exec cucumber features/ticket_cancellation.feature
 ```
 
-Tests cover authentication, permissions, event management, approval decisions, ticket tiers, bookings, sold-out behavior, concurrent booking requests, and ticket check-in (QR, Ticket ID, attendee search, cross-event authorization, and simultaneous duplicate scans).
-
-SimpleCov is included as a dependency, but coverage reporting is not currently configured.
+Coverage is reported by SimpleCov at `coverage/index.html` after a full test run.
 
 ## Project Structure
 
 ```text
-app/models/          Models and database relationships
-app/controllers/     Request handling and authorization
-app/views/           Pages, forms, and shared templates
-app/assets/          Stylesheets and images
-config/routes.rb     Application routes
-config/database.yml  Database configuration
-db/                  Migrations, schemas, and seeds
-spec/                RSpec tests and FactoryBot factories
-features/            Cucumber scenarios and step definitions
-.github/workflows/   CI configuration
+app/
+  models/           User, Event, TicketTier, Booking, BookingItem, Ticket, WaitlistEntry
+  controllers/      Request handling and authorization
+  services/         TicketCanceller, WaitlistNotifier, StripeCheckout, StripeCheckoutCancellation,
+                    StripeWebhookHandler, EventRecommender, TicketCheckInService
+  views/            ERB templates
+  channels/         ApplicationCable::Connection and Channel (ActionCable)
+  javascript/       Stimulus controllers (countdown, local_time, waitlist, etc.)
+config/
+  routes.rb         All routes including ActionCable mount point
+  cable.yml         async (dev), test, postgresql/Solid Cable (production)
+  database.yml      PostgreSQL connection config
+db/
+  migrate/          All migrations in chronological order
+  seeds.rb          Local dev admin and sudo provisioning; production admin provisioning
+spec/               RSpec unit and request tests, FactoryBot factories
+features/           Cucumber scenarios and step definitions
+docs/               Design, user guide, ADRs, backlog, debug pointers
 ```
 
-The main models are `User`, `Event`, `TicketTier`, `Booking`, and `Ticket`. A booking groups one or more individual tickets for an attendee and an event.
+## Deployment (Render)
+
+The app deploys automatically to Render on push to `main`.
+
+Required environment variables on Render:
+- `DATABASE_URL` — set automatically by Render's PostgreSQL add-on.
+- `SECRET_KEY_BASE` — generate with `bin/rails secret`.
+- `STRIPE_SECRET_KEY` — Stripe sandbox secret key.
+- `STRIPE_WEBHOOK_SECRET` — from the Stripe dashboard webhook endpoint.
+- `APP_BASE_URL` — e.g. `https://bookmyevent-v7g5.onrender.com` (no trailing slash).
+
+For the first deploy, also set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and optionally `ADMIN_NAME`, then run `bin/rails db:seed` once from the Render shell. Remove these variables afterwards.
+
+Add the Stripe webhook endpoint in the Stripe dashboard pointing to `https://your-app.onrender.com/stripe/webhooks` and select the `checkout.session.completed` and `checkout.session.expired` events.
+
+## Deployed Application
+
+[https://bookmyevent-v7g5.onrender.com](https://bookmyevent-v7g5.onrender.com)
 
 ## About
 
 Software Engineering Project 2.
-
-## Deployed Website
-
-https://bookmyevent-v7g5.onrender.com/
