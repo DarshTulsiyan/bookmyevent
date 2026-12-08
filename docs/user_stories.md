@@ -90,12 +90,19 @@
 
 ### US-09: Organizer Dashboard
 
-* **Priority:** 11 | **Points:** 3 | **Sprint:** 2 | **Role:** Organizer | **Owner:** Ankita Dan
-* **User Story:** As an organizer, I want a dashboard of my events so that I can track registrations and manage check-ins.
-* **Acceptance Criteria:**
-  * Dashboard lists organizer's events with title, date, status, capacity, and attendee count.
-  * Organizer can open event details and check-in pages.
-  * Organizer cannot view or manage other organizers' events.
+* *Priority:* 11 | *Points:* 3 | *Sprint:* 2 | *Role:* Organizer | *Owner:* Ankita Dan
+* *User Story:* As an organizer, I want a sales dashboard for my events so that I can track ticket sales, revenue, and seat availability.
+* *Issue:* [#66](https://github.com/DarshTulsiyan/bookmyevent/issues/66)
+* *Acceptance Criteria:*
+  * Dashboard displays total confirmed revenue and tickets sold.
+  * Pending bookings are displayed separately as reserved seats and are not counted as confirmed sales.
+  * Dashboard displays ticket sales, revenue, and reserved seats breakdowns for each ticket tier.
+  * Revenue is calculated using the prices captured in booking items.
+  * Available seats are displayed for each ticket tier.
+  * Only organizers can access the dashboard.
+  * Organizers can view sales data only for their own events.
+  * RSpec tests cover dashboard access, role-based authorization, confirmed revenue and ticket sales, pending reservations, tier-wise breakdowns, captured booking prices, seat availability, and organizer data isolation.
+
 
 ### US-10: Admin Dashboard
 
