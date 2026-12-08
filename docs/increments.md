@@ -66,17 +66,6 @@ bundle exec ruby -rsimplecov -e 'SimpleCov.collate(["tmp/assessment-20261207-rsp
 bundle exec rubocop app/models app/controllers app/helpers spec features
 ```
 
-Keep each suite's HTML report and command output as well as the combined report. Do not reuse a report directory with cached results for a different run.
-
-## Release record
-
-Complete one row for each accepted increment/release. Multiple story releases within a sprint are valid; demonstrate their sum in the Sprint Review.
-
-| Sprint / stories | Commit / PR | Test and coverage outputs | Lint result | Production deploy ID / timestamp | Smoke-check result | Review notes |
-|---|---|---|---|---|---|---|
-| 1 — release checks pending | | | | | | |
-| 2 — release checks pending | | | | | | |
-
 Production URL: [BookMyEvent](https://bookmyevent-v7g5.onrender.com/). Record the deployed revision and smoke-check result with each release.
 
 ## Delivery and velocity
