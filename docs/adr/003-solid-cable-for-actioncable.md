@@ -1,4 +1,4 @@
-# ADR-003: Solid Cable (Postgres) for ActionCable in Production
+# ADR-003: PostgreSQL Adapter for Action Cable in Production
 
 **Status:** Accepted
 
@@ -8,7 +8,7 @@ Live seat count updates and waitlist toast notifications require server-pushed m
 
 ## Decision
 
-In the context of live seat and waitlist broadcasts across Puma workers, facing the need for a shared pub/sub backend without adding new infrastructure, we decided for Solid Cable (Postgres-backed ActionCable adapter) to achieve multi-process broadcasts using the existing database, accepting a small increase in database write load compared to Redis.
+In the context of live seat and waitlist broadcasts across Puma workers, facing the need for a shared pub/sub backend without adding new infrastructure, we decided to use Action Cable's PostgreSQL adapter to achieve multi-process broadcasts using the existing database, accepting a small increase in database write load compared to Redis.
 
 - Development uses the `async` adapter (single-process, no extra setup).
 - Test uses the `test` adapter.

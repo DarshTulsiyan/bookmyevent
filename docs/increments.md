@@ -18,6 +18,25 @@ This file summarizes delivered features, their tests, and the release checks for
 
 **Acceptance demonstration:** Submit venue proof → approve event → reserve paid seats → Stripe Sandbox checkout → signed webhook confirmation → ticket QR → organizer sales → ticket cancellation/refund → waitlist promotion → check-in. Also demonstrate payment failures, webhook repeats, invalid QR, and forbidden actions.
 
+### Sprint 2 integration rationale and follow-through
+
+- Ticket pricing precedes checkout because the booking total must be calculated from reviewed tier prices.
+- A booking item captures the tier name, quantity, and unit price so receipts and organizer totals remain stable.
+- Paid bookings reserve capacity before checkout; this prevents two attendees from buying the same last seat.
+- Free bookings confirm immediately because there is no external payment to await.
+- Stripe webhooks are signed and idempotent; a redirect from Stripe is not proof of payment.
+- Checkout cancellation expires the external session before the local reservation is released.
+- QR credentials avoid exposing a sequential ticket identifier as an entry credential.
+- Waitlist promotion depends on accurate seat release from payment expiry and ticket cancellation.
+- PostgreSQL-backed Action Cable is used in production so broadcasts are shared across workers.
+- Professor feedback resulted in adding US-19 and US-20 to the Sprint 2 scope.
+
+### Current branch check snapshot
+
+For branch head `7aaa8c0`, GitHub Actions reports lint and JavaScript dependency scanning as successful. The Ruby security scan fails with exit code 1; the public check annotation does not identify which command failed. The current CI workflow does not run RSpec or Cucumber. See the [check run](https://github.com/DarshTulsiyan/bookmyevent/commit/7aaa8c0883c16defed7723d1170e31d18e243f81/checks).
+
+Local test and coverage output must be captured against the same commit before these release gates are marked complete. Production acceptance also requires the deployed revision, payment/webhook smoke check, and the deployment environment used.
+
 ## Test traceability
 
 Paths are relative to the repository root. Include happy and sad paths in automated tests and verify interactive UI behavior in the browser.
@@ -67,6 +86,16 @@ bundle exec rubocop app/models app/controllers app/helpers spec features
 ```
 
 Production URL: [BookMyEvent](https://bookmyevent-v7g5.onrender.com/). Record the deployed revision and smoke-check result with each release.
+
+### Story-to-implementation reconciliation
+
+- US-20 specifies `SUDO_EMAIL` and `SUDO_PASSWORD` environment variables.
+- The current development seed uses fixed local sudo email/password values instead.
+- The guide documents the behavior that exists in `db/seeds.rb` and marks this
+  acceptance criterion for reconciliation; it is not counted as implemented.
+- Admin development seeding also uses a fixed local reviewer account.
+- Production admin provisioning is a separate opt-in environment-variable path.
+- The application must not seed either development account in production.
 
 ## Delivery and velocity
 

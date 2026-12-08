@@ -48,6 +48,56 @@ Each story is split into implementation, UI, tests, review, and release tasks. K
 
 After implementation, UI, and tests, the owner prepares a focused PR, addresses review feedback, and records the merge. The owner then captures the Definition of Done results and verifies the deployed workflow. Each is a separate task of one day or less. A merge alone does not complete the release task.
 
+## Dependency and failure-path notes
+
+The task order below is derived from the actual feature sequence and the state
+boundaries found during implementation. A story may be developed in parallel,
+but the integrated workflow must respect these dependencies.
+
+| Workstream | Depends on | Failure path to keep explicit | Reason for the order |
+|---|---|---|---|
+| Authentication and role access | User model and session | Invalid credentials, suspended account, wrong role | Every protected workflow depends on a trusted current user. |
+| Event creation and editing | Organizer identity and event model | Missing title, past date, invalid capacity, wrong owner | Validation and ownership should exist before public visibility. |
+| Tier capacity | Event capacity and tier associations | Sum exceeds event total; sold count exceeds new capacity | The booking layer needs valid inventory constraints. |
+| Admin review | Pending event state | Non-admin action, missing proof, rejected without reason | Public listing must use a reviewed status. |
+| Public browsing | Approved future event scope | Pending, rejected, past, or nonexistent event | A public route must not leak unreviewed records. |
+| Free booking | Public event and available tier | Stale form, duplicate tier, quantity beyond availability | The transaction is the authority for whether inventory exists. |
+| Paid booking | Price snapshot and reservation model | Checkout creation fails, session expires, webhook invalid | Inventory is reserved before payment and issued after verified settlement. |
+| Ticket cancellation | Confirmed ticket and payment state | Refund failure, checked-in ticket, event already started | Do not release a paid seat before the refund outcome is known. |
+| Waitlist | Reliable seat release | Duplicate entry, expired promotion, no available seat | Promotion must be ordered and transaction-safe. |
+| QR check-in | Issued ticket and event ownership | Invalid credential, wrong event, repeat scan | The scan must establish ticket validity and single-use state. |
+| Organizer sales | Booking items and states | Pending reservation counted as revenue; other owner data | Reporting must reflect immutable price snapshots and authorization. |
+| Admin access request | Public form and designated reviewer | Email already in use, duplicate request, wrong reviewer | Elevated access must have a validated review boundary. |
+| Sudo workspace | Sudo role and role navigation | Regular role sees link; cross-owner event access | Workspace breadth must not weaken resource ownership. |
+
+## Sprint 2 planning adjustment
+
+Professor feedback added US-19 and US-20 to the Sprint 2 backlog. The sprint
+retained its recorded 30-point total by selecting and estimating these items as
+part of the final scope. US-19 contributes 2 points and US-20 contributes 3
+points. Their implementation fit the existing role-access work and public
+account lifecycle rather than requiring a separate service or new deployment
+platform. Refer to [sprint_reviews.md](sprint_reviews.md) and
+[weekly_scrum_history.md](weekly_scrum_history.md) for the stakeholder and
+engineering context.
+
+## Integration risks recorded during the sprint
+
+- Booking branches needed an explicit review after an early merge was reverted.
+- Stripe introduced an external state machine and webhook delivery retries.
+- Price editing needed to be blocked after review until withdrawal and resubmission.
+- Checkout expiry and user cancellation both had to release inventory safely.
+- Waitlist promotion depended on cancellation and expiry semantics being stable.
+- QR credentials depended on stable application secrets and ticket ownership.
+- Render required production-specific database and broadcast configuration.
+- CI security failures required dependency updates, not test expectation changes.
+- Schema conflicts appeared when feature branches were integrated with newer develop.
+- The final test and deployment evidence must be checked on the actual branch head.
+
+The bug fixes and their rationale are collected in
+[weekly_scrum_history.md](weekly_scrum_history.md). The architecture alternatives
+and consequences are recorded as [ADRs](adr/README.md).
+
 ## Daily task updates
 
 Use task IDs such as `US-15-implementation`, `US-15-ui`, `US-15-tests`, `US-15-review`, and `US-15-release` in the actual GitHub Project. Update the board during planning and after each Daily Scrum.

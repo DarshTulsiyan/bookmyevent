@@ -16,6 +16,49 @@ GitHub issues linked from each user story provide item-level tracking. **GitHub 
 
 **Scope:** Sprint 1 = 30 points; Sprint 2 = 30 points; total = 60 points. US-19 is admin access requests (2 points), and US-20 is sudo workspace access (3 points).
 
+## Stakeholder feedback and scope evolution
+
+Professor feedback during the project added US-19 and US-20 to Sprint 2. The
+change turns two support needs into explicit, testable backlog items: a controlled
+path for granting admin access and a local sudo account for role-workspace testing.
+Both stories were estimated at planning time and included in the 30-point Sprint 2
+scope. Their issue links are #73 and #74. The story descriptions and criteria live
+in [user_stories.md](user_stories.md); the week-by-week decision record is
+[weekly_scrum_history.md](weekly_scrum_history.md).
+
+The implementation history shows several other dependencies that shaped order:
+
+- Event and tier capacity rules were implemented before booking so all later
+  booking paths could use one source of inventory validation.
+- Public discovery depends on event approval and future start time.
+- Pricing depends on ticket tiers; checkout depends on price snapshots.
+- Payment confirmation depends on signed webhook processing rather than a browser
+  redirect.
+- Cancellation and waitlist promotion depend on reliable release of reserved or
+  sold seats.
+- QR check-in depends on issued ticket credentials and event ownership checks.
+- Organizer sales summaries depend on booking item snapshots and booking states.
+- Live seat counts depend on the same availability calculation used by booking.
+
+## Engineering issues reflected in backlog decisions
+
+| Issue observed during implementation | Backlog or design consequence | Evidence area |
+|---|---|---|
+| A stale event page could submit after inventory changed | Recheck and lock selected tiers during booking | US-05; booking concurrency specs |
+| Public event status could be confused with a display label | Keep approval status as a server-side visibility rule | US-04, US-07, US-10 |
+| Organizers could attempt to exceed event capacity across tiers | Enforce combined capacity in model validations | US-03, US-14 |
+| A paid booking needed an inventory hold before payment settled | Add pending booking state and expiration | US-15, US-17 |
+| Tier prices could change after a sale | Snapshot tier name and unit price on booking items | US-09, US-14, US-15 |
+| Repeated or forged webhook events could affect tickets | Verify signature and make processing idempotent | US-15; Stripe webhook specs |
+| Refund failure could release a seat before payment reversal | Complete refund handling before local cancellation | US-13 |
+| Waitlist promotion could double-claim an opened seat | Lock inventory and promote FIFO entries | US-11 |
+| QR scan could be replayed or applied to another event | Verify credential, ownership, event, and check-in state | US-06 |
+| Production broadcasts differ from a single-process local adapter | Use a shared PostgreSQL adapter for production | US-11; deployment configuration |
+
+These entries explain why later work is sequenced after its data and state
+dependencies. They do not change the estimates or acceptance criteria in the
+current story table.
+
 ---
 
 ## Team

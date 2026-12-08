@@ -63,6 +63,50 @@ Each row identifies the feature integration used in the charts.
 | US-11 | 2 | 2026-12-03 | [#67](https://github.com/DarshTulsiyan/bookmyevent/pull/67) | [e55648c](https://github.com/DarshTulsiyan/bookmyevent/commit/e55648c) |
 | US-13 | 3 | 2026-12-03 | [#67](https://github.com/DarshTulsiyan/bookmyevent/pull/67) | [e55648c](https://github.com/DarshTulsiyan/bookmyevent/commit/e55648c) |
 
+## Weekly integration notes
+
+| Week | Integration evidence | Burnup interpretation |
+|---|---|---|
+| 24–30 October | PRs #4 and #5; account, event, and initial admin work | Authentication and event primitives moved the baseline into the first increment. |
+| 31 October–6 November | PRs #7, #9, #12, #13, #14, #15 | Tiers, booking, approval, sold-out behavior, and public browsing completed the 30-point Sprint 1 integration scope. |
+| 7–13 November | Sudo role and Render/deployment commits | Operational work advanced Sprint 2 but did not add burnup points until story integrations. |
+| 14–20 November | PRs #38 and #40; proof upload and interface work | Venue proof and interface scope integrated; access-request workflow began. |
+| 21–27 November | Pricing, recommendations, admin review, and test updates | Scope preparation and implementation preceded PR integration milestones. |
+| 28 November–4 December | PRs #58, #59, #62, #63, #65, and #67 | Pricing, payment, cancellation, sales, QR, and waitlist work brought the recorded scope to 60 points. |
+| 5–7 December | User-story and sprint-review documentation updates; PR #75 | Documentation closeout changed records, not story-point integration. |
+
+The daily data records feature integration, not a claim that every implementation
+commit was merged on that day. It uses the final story estimates and a fixed
+60-point baseline. It therefore cannot show the historical state of estimates
+before story scope changed.
+
+### Point accounting and interpretation
+
+- Sprint 1 has eight stories totaling 30 points.
+- Sprint 2 has twelve stories totaling 30 points.
+- The product total is 60 points across 20 stories.
+- A story appears once in the source-milestone table, even if many commits built it.
+- PR integration is the milestone used by the charts.
+- A later bug-fix commit does not count as a second story integration.
+- Documentation updates do not add product points.
+- “Not integrated” is the arithmetic remainder from the final baseline.
+- The arithmetic remainder is not measured effort or remaining calendar time.
+- These are burnup records because the plotted values accumulate completed scope.
+- Use acceptance and release evidence separately when reporting done velocity.
+
+### Source and reconciliation checks
+
+- Commit hashes in the milestone table link to GitHub commits.
+- PR titles and merge dates can be cross-checked against the repository PR history.
+- The [weekly Scrum history](weekly_scrum_history.md) explains work between milestones.
+- The [backlog](backlog.md) defines the final point estimates.
+- The [sprint backlogs](sprint_backlogs.md) list the implementation and test work.
+- The `burndown_data.csv` date, product, and sprint columns feed the chart values.
+- When a story estimate changes, revise the baseline and clearly version the chart.
+- Do not alter old dates to make the graph appear smoother.
+- Record weekend merges on their actual date in the source table.
+- Keep the reporting calendar separate from a team's meeting calendar.
+
 ## Daily data
 
 [burndown_data.csv](burndown_data.csv) contains every weekday observation, with integrated and not-yet-integrated points for the product and the active reporting window. “Not integrated” is the final baseline minus integrated points; it is not verified remaining effort. Use the CSV if Mermaid charts are not supported.

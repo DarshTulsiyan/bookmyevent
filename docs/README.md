@@ -9,6 +9,7 @@ We keep the project records here so that stories, development work, tests, and S
 | [Sprint planning](planning.md) | Goals, selected work, planning records, and Definition of Done |
 | [Sprint backlogs](sprint_backlogs.md) | Work breakdown for both sprints and the daily task update format |
 | [Daily Scrum](daily_scrum.md) | Dated development updates and the daily meeting record format |
+| [Weekly Scrum history](weekly_scrum_history.md) | Week-by-week progress, decisions, bugs, and follow-up actions drawn from commits and PRs |
 | [Sprint reviews](sprint_reviews.md) | Demonstration plan, feedback records, and backlog adjustments |
 | [Retrospectives](retrospective.md) | Lessons and proposed improvements for the next sprint |
 | [Burndown records](burndown.md) | Daily integration burnup charts, source data, and maintenance rules |

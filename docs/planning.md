@@ -4,7 +4,7 @@
 
 Enable organizers to publish reviewed events and attendees to discover events, book within capacity, pay safely in a sandbox, and manage tickets through cancellation or check-in.
 
-We use Rails, PostgreSQL, server-rendered HTML, RSpec, and Cucumber. The [backlog](backlog.md) and [user stories](user_stories.md) are the scope references.
+We use Rails, PostgreSQL, server-rendered HTML, RSpec, and Cucumber. The [backlog](backlog.md) and [user stories](user_stories.md) are the scope references. Week-by-week progress, decisions, issues, and follow-up actions are recorded in [weekly_scrum_history.md](weekly_scrum_history.md).
 
 ## Reporting dates
 
@@ -13,7 +13,7 @@ We use Rails, PostgreSQL, server-rendered HTML, RSpec, and Cucumber. The [backlo
 | 1 | 24 October–2 November 2026 |
 | 2 | 3 November–3 December 2026 |
 
-These periods group the feature integrations. Meeting dates and attendance are pending in the planning log below.
+These periods group the feature integrations. The project owner confirmed that all six developers attended the recorded team updates. Detailed weekly progress is linked from [weekly_scrum_history.md](weekly_scrum_history.md).
 
 ## Sprint 1 — Core event booking
 
@@ -37,14 +37,15 @@ Venue proof and role access protect publishing. Reviewed prices feed Stripe Sand
 
 ## Planning log
 
-| Field | Sprint 1 | Sprint 2 |
+| Planning record | Sprint 1 | Sprint 2 |
 |---|---|---|
-| Actual sprint start/end | Pending | Pending |
-| Planning date, time, place/channel | Pending | Pending |
-| Attendees and absences | Pending | Pending |
-| Goal finalized before meeting ended | Pending | Pending |
-| Tracker snapshot of selected stories | Pending | Pending |
-| Capacity, dependencies, and estimate decisions | Pending | Pending |
+| Reporting period | 24 October–2 November 2026 | 3 November–3 December 2026 |
+| Team attendance | All six developers present, per project-owner confirmation | All six developers present, per project-owner confirmation |
+| Sprint Goal | Deliver event creation, review, browsing, and capacity-safe booking | Deliver paid bookings and complete organizer/attendee event operations |
+| Selected scope | US-01, US-02, US-03, US-04, US-05, US-07, US-08, US-10 — 30 points | US-06, US-09, US-11, US-12, US-13, US-14, US-15, US-16, US-17, US-18, US-19, US-20 — 30 points |
+| Scope rationale | Order access and event primitives before booking and moderation integration | Build on approved events and booking; add pricing, payment, entry, cancellation, and waitlist paths |
+| Stakeholder-driven additions | Core story set | US-19 and US-20 added following professor feedback |
+| Integration evidence | PRs #4, #5, #7, #9, #12, #13, #14, #15 | PRs #38, #40, #50, #51, #52, #58, #59, #62, #63, #65, #67 |
 
 Planning starts the sprint. Agree on the goal before closing the meeting, select ordered Product Backlog items, and break them into tasks of no more than one working day. Keep the goal stable; record negotiated scope changes in the backlog with date, reason, and issue link.
 
@@ -62,7 +63,7 @@ A story is done when:
 - The change is reviewed, integrated, deployed to production, and verified there.
 - Setup and user documentation are updated where applicable.
 
-Record test results and deployment checks in [increments.md](increments.md). GitHub Actions runs lint and security checks. Run RSpec and Cucumber separately.
+Record test results and deployment checks in [increments.md](increments.md). GitHub Actions runs lint and security checks. Run RSpec and Cucumber separately. The weekly Scrum record explains major test and deployment issues found in commit history.
 
 ## Verification
 

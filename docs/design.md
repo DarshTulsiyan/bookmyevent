@@ -7,7 +7,7 @@ There are three kinds of users:
 - **Organizers** create events, define ticket tiers (e.g. General, VIP) and check attendees in at the door.
 - **Admins** review events (approve / reject) and view all user accounts.
 
-**Tech stack:** Ruby on Rails 8.1, PostgreSQL, server-rendered ERB views with Hotwire (Turbo Drive, Turbo Streams, Stimulus), `bcrypt` (`has_secure_password`) for authentication, Stripe Sandbox for payments, ActionCable + Solid Cable for real-time WebSocket broadcasts, RSpec + Cucumber for tests, SimpleCov for coverage, GitHub Actions for CI (`.github/workflows/ci.yml`), and Render for CD.
+**Tech stack:** Ruby 4.0.10 and Rails 8.1, PostgreSQL, server-rendered ERB views with Hotwire (Turbo Drive, Turbo Streams, Stimulus), `bcrypt` (`has_secure_password`) for authentication, Stripe Sandbox for payments, ActionCable with the PostgreSQL adapter for production broadcasts, RSpec + Cucumber for tests, SimpleCov for coverage, GitHub Actions for CI (`.github/workflows/ci.yml`), and Render for hosting.
 
 ---
 
@@ -91,7 +91,7 @@ Every request follows the same path: **route → controller (current_user + role
 | View booking | `GET /bookings/:id` | `BookingsController#show` | Load booking + items (owner only) | Booking confirmation/receipt page |
 | Go to Stripe checkout | `POST /bookings/:id/checkout` | `BookingsController#checkout` | `StripeCheckout` — retrieve or create Checkout Session | Redirect to Stripe |
 | Cancel pending checkout | `DELETE /bookings/:id/cancel` | `BookingsController#cancel` | `StripeCheckoutCancellation` — expire Stripe session, cancel booking, release seats, re-trigger waitlist | Redirect to booking page |
-| Stripe webhook | `POST /stripe/webhook` | `StripeWebhooksController#create` | `StripeWebhookHandler` — idempotency check via `StripeWebhookEvent`; on `checkout.session.completed`: `booking.apply_stripe_session!` → create tickets + `tickets_sold++` + confirm; on `checkout.session.expired`: set expired + release seat + re-trigger waitlist | 200 OK |
+| Stripe webhook | `POST /stripe/webhook` | `StripeWebhooksController#create` | Verify Stripe signature; persist idempotent receipt in `StripeWebhookEvent`; complete or expire the booking and update ticket inventory | 200 OK |
 
 #### Tickets
 
@@ -302,13 +302,13 @@ sequenceDiagram
     App->>Stripe: StripeCheckout — create Checkout Session (expires_at = 35 min)
     App->>A: Redirect to Stripe Checkout
     A->>Stripe: Enters card details and pays
-    Stripe->>App: POST /stripe/webhooks (checkout.session.completed)
-    App->>App: StripeWebhookHandler — idempotency check
+    Stripe->>App: POST /stripe/webhook (checkout.session.completed)
+    App->>App: Record webhook receipt and ignore duplicate event IDs
     App->>App: booking.apply_stripe_session! — create tickets, increment tickets_sold, confirm booking
     App->>A: My Tickets shows confirmed booking
 
     A->>Stripe: Clicks Back / Cancel without paying
-    Stripe->>App: POST /stripe/webhooks (checkout.session.expired)
+    Stripe->>App: POST /stripe/webhook (checkout.session.expired)
     App->>App: booking.apply_stripe_session! — set status expired
     App->>App: handle_waitlist_on_status_change — release seat, re-promote waitlist
 ```
@@ -370,7 +370,7 @@ flowchart TD
 | `user_{id}_tickets` | My Tickets page and layout | Ticket `cancelled_at` changes | Replace `ticket_row_{ticket_id}` partial |
 | `user_{id}_notifications` | Layout (all pages) | Waitlist promotion | Append toast partial to `#toasts` |
 
-Production uses Solid Cable (`adapter: postgresql`) to share broadcasts across Puma workers. Development uses `async` (single-process only).
+Production uses Action Cable's PostgreSQL adapter (`adapter: postgresql`) to share broadcasts across Puma workers. Development uses `async` (single-process only); tests use the `test` adapter.
 
 ---
 

@@ -4,16 +4,23 @@
 
 Keep the Daily Scrum to 15 minutes at the same time and place each working day. Discuss progress, blockers, and the next day's plan. Update the Sprint Backlog after the meeting.
 
-**Time and channel:** Pending.
+**Format:** A brief daily coordination on progress, blockers, and the next action; use the team's agreed time and channel.
 **Developers:** Darsh, Tanvi, Ankita, Yash, Varsha, and Bhagavatiraj.
+
+The dated team updates and weekly meeting notes are maintained in
+[weekly_scrum_history.md](weekly_scrum_history.md). That record connects work
+to commit and PR history, records the full six-person attendance roster as
+confirmed by the project owner, and lists next actions and engineering rationale.
 
 | Date / sprint | Time / location | Attended / absent | Progress | Next action and owner | Blocker | Meeting / tracker link |
 |---|---|---|---|---|---|---|
-| Pending | | | | | | |
+| Weekly summaries | See [weekly_scrum_history.md](weekly_scrum_history.md) | All six present | Feature progress summarized from dated commits and merged PRs | Follow-up actions are listed at the end of each weekly section | Blockers and fixes are recorded with the affected work | PR, commit, and issue links are used where available |
 
 ## Development updates
 
-These updates summarize development progress as of each reporting date.
+These updates summarize development progress as of each reporting date. They
+describe work visible in the branch history, not an assertion that each date
+was a separate meeting.
 
 | Date | Update |
 |---|---|
