@@ -62,12 +62,10 @@
 * **Priority:** 8 | **Points:** 3 | **Sprint:** 2 | **Role:** Organizer | **Owner:** Tanvi Patel
 * **User Story:** As an organizer, I want to check in attendees at the door using their Ticket ID or name so that I can verify entry.
 * **Acceptance Criteria:**
-  * Organizer enters Ticket ID on check-in dashboard.
-  * System verifies ticket belongs to the event and marks as checked in with timestamp.
-  * System displays check-in confirmation message.
-  * Organizer can also search the purchaser's name or email. Results only show tickets for this event.
-  * Each ticket has its own QR code that the organizer can scan with a phone camera. Checking in one ticket never checks in the rest of its booking.
-  * Only the event's organizer can open the check-in page or check tickets in.
+  * Each ticket gets a unique, securely generated QR token and its own QR code, which attendees can view from their ticket details.
+  * Organizers can scan QR codes on event day. The system checks that the ticket exists and belongs to the correct event, then marks it checked in with a timestamp.
+  * Duplicate check-ins are blocked. Invalid codes and tickets that are already checked in each show a clear message.
+  * Only authorized organizers can check in tickets for their own events.
 
 ### US-07: Admin Approves or Rejects Events
 
@@ -191,15 +189,10 @@
 * **Issue:** [#39](https://github.com/DarshTulsiyan/bookmyevent/issues/39)
 * **User Story:** As a user, I want a polished, responsive interface with consistent light and dark themes so that I can use BookMyEvent comfortably on any device.
 * **Acceptance Criteria:**
-  * A new design system is applied site-wide: light/dark theme toggle with user preference persisted, responsive layout that works on mobile and desktop, mobile navigation drawer, toast notifications for success and error feedback, and a styled confirm dialog replacing the browser default.
-  * Event listing: hero stats banner, live search with instant filtering, sort by date or availability, grid/list view toggle, tier availability meter, and a live countdown to event start.
-  * Event booking: ticket quantity stepper with live order summary showing subtotal per tier and grand total.
-  * Organizer event form: live event card preview, publishing progress steps, capacity allocation with real-time validation, ticket tier rows that can be added, updated, and deleted without a full page reload (Turbo Streams, with HTML fallback).
-  * Date/time fields use a styled picker (flatpickr) with quick presets (today, this weekend, next week).
-  * Admin panel: summary stat cards and charts, filterable and sortable users table, compact moderation queue with search, document preview filter, sort controls, and inline reject-reason field.
-  * Authorization documents can be previewed in a modal (`?view=1` serves verified PDF, JPG, PNG inline); the download link is unchanged.
-  * Account, My Tickets (ticket stub cards with one-click copy of Ticket ID), and auth pages are restyled to match the design system.
-  * All pages pass WCAG AA colour contrast and include appropriate ARIA labels.
+  * The new design system supports light and dark themes, a responsive layout, mobile navigation, toast notifications and a styled confirm dialog. Account, My Tickets (ticket stubs with copy) and the auth pages are restyled to match.
+  * The events pages have hero stats, live search and sort, a grid/list toggle, availability meters, a live countdown, and a ticket stepper with an order summary.
+  * Organizers get a live event preview, publishing progress steps, capacity allocation, and ticket tiers that can be added, updated or deleted without a page reload (Turbo Streams, with the plain HTML fallback kept). Date and time fields use a themed flatpickr picker with quick presets.
+  * Admins get dashboard stats and charts, a filterable users table, and a compact review queue with search, document filters, sorting and an inline reject reason. Authorization documents (verified PDF, JPG or PNG) can be previewed in a modal through ?view=1, and downloads work as before.
 
 ---
 
