@@ -12,6 +12,7 @@
 
 * **Priority:** 1 | **Points:** 5 | **Sprint:** 1 | **Role:** All Users | **Owner:** Darsh Tulsiyan
 * **User Story:** As a user, I want to create an account, log in, and log out securely so that I can access features specific to my role.
+* **Issue:** [#17](https://github.com/DarshTulsiyan/bookmyevent/issues/17)
 * **Acceptance Criteria:**
   * System allows sign up with valid details and role selection (Attendee, Organizer, Admin).
   * System allows login with valid credentials.
@@ -22,6 +23,7 @@
 
 * **Priority:** 2 | **Points:** 5 | **Sprint:** 1 | **Role:** Organizer | **Owner:** Tanvi Patel
 * **User Story:** As an organizer, I want to create an event with title, description, venue, date, and capacity so that it can be submitted for approval.
+* **Issue:** [#20](https://github.com/DarshTulsiyan/bookmyevent/issues/20)
 * **Acceptance Criteria:**
   * Organizer enters title, description, venue, date, and total capacity.
   * System assigns a unique Event ID.
@@ -31,6 +33,7 @@
 
 * **Priority:** 3 | **Points:** 5 | **Sprint:** 1 | **Role:** Organizer | **Owner:** Ankita Dan
 * **User Story:** As an organizer, I want to define ticket tiers with separate capacities so that I can offer options without exceeding overall event capacity.
+* **Issue:** [#26](https://github.com/DarshTulsiyan/bookmyevent/issues/26)
 * **Acceptance Criteria:**
   * Organizer sets tier names and individual capacities (e.g., General Admission, VIP).
   * System assigns a unique ID to each tier.
@@ -40,6 +43,7 @@
 
 * **Priority:** 4 | **Points:** 2 | **Sprint:** 1 | **Role:** Attendee / Visitor | **Owner:** Yash Jugade
 * **User Story:** As an attendee, I want to browse approved public events so that I can view event details and available spots.
+* **Issue:** [#24](https://github.com/DarshTulsiyan/bookmyevent/issues/24)
 * **Acceptance Criteria:**
   * System displays approved public events with title, date, venue, and available spots.
   * User can click an event to view full details.
@@ -49,6 +53,7 @@
 
 * **Priority:** 5 | **Points:** 5 | **Sprint:** 1 | **Role:** Attendee | **Owner:** Varsha Goalla
 * **User Story:** As an attendee, I want to book one or more tickets across the tiers of an event in a single booking so that I receive one Booking ID with a unique numeric Ticket ID for every seat.
+* **Issue:** [#25](https://github.com/DarshTulsiyan/bookmyevent/issues/25)
 * **Acceptance Criteria:**
   * Attendee selects quantities for one or more available tiers and books an approved event.
   * System creates one booking with a unique numeric Booking ID.
@@ -61,6 +66,7 @@
 
 * **Priority:** 8 | **Points:** 3 | **Sprint:** 2 | **Role:** Organizer | **Owner:** Tanvi Patel
 * **User Story:** As an organizer, I want to check in attendees at the door using their Ticket ID or name so that I can verify entry.
+* **Issue:** [#48](https://github.com/DarshTulsiyan/bookmyevent/issues/48)
 * **Acceptance Criteria:**
   * Each ticket gets a unique, securely generated QR token and its own QR code, which attendees can view from their ticket details.
   * Organizers can scan QR codes on event day. The system checks that the ticket exists and belongs to the correct event, then marks it checked in with a timestamp.
@@ -71,6 +77,7 @@
 
 * **Priority:** 7 | **Points:** 3 | **Sprint:** 1 | **Role:** Admin | **Owner:** Bhagavatiraj Yadav
 * **User Story:** As an admin, I want to approve or reject submitted events so that only valid events are published.
+* **Issue:** [#18](https://github.com/DarshTulsiyan/bookmyevent/issues/18)
 * **Acceptance Criteria:**
   * Admin reviews pending events and sets status to approved or rejected.
   * Approved events become visible on public listing.
@@ -80,6 +87,7 @@
 
 * **Priority:** 6 | **Points:** 2 | **Sprint:** 1 | **Role:** Attendee | **Owner:** Bhagavatiraj Yadav
 * **User Story:** As an attendee, I want to see a clear "Sold Out" message when an event or tier is full so that I cannot register for full events.
+* **Issue:** [#19](https://github.com/DarshTulsiyan/bookmyevent/issues/19)
 * **Acceptance Criteria:**
   * System blocks registration when capacity reaches 0.
   * System displays clear "Sold Out" error message.
@@ -106,6 +114,7 @@
 
 * **Priority:** 12 | **Points:** 3 | **Sprint:** 1 | **Role:** Admin | **Owner:** Yash Jugade
 * **User Story:** As an admin, I want a dashboard showing system statistics and moderation queues so that I can manage the platform.
+* **Issue:** [#23](https://github.com/DarshTulsiyan/bookmyevent/issues/23)
 * **Acceptance Criteria:**
   * Dashboard displays total users, total events, and total registrations.
   * Admin can approve/reject events and manage user accounts.
@@ -116,6 +125,7 @@
 
 * **Priority:** 14 | **Points:** 2 | **Sprint:** 2 | **Role:** Attendee | **Owner:** Varsha Goalla
 * **User Story:** As an attendee, I want to join a waitlist for a sold-out ticket tier so that I can get a ticket automatically if one becomes available.
+* **Issue:** [#69](https://github.com/DarshTulsiyan/bookmyevent/issues/69)
 * **Acceptance Criteria:**
   * A "Join waitlist" button appears on sold-out tiers for attendee accounts.
   * The waitlist is ordered by join time (first in, first out). One active slot per user per tier.
@@ -132,6 +142,7 @@
 
 * **Priority:** 15 | **Points:** 2 | **Sprint:** 2 | **Role:** Organizer / Admin | **Owner:** Darsh Tulsiyan
 * **User Story:** As an organizer, I want to upload proof that I have booked the venue (a PDF or image of the booking confirmation) when I submit an event so that the admin can verify it before approving the event.
+* **Issue:** [#36](https://github.com/DarshTulsiyan/bookmyevent/issues/36)
 * **Acceptance Criteria:**
   * Organizer can attach a venue booking proof file when creating or editing an event.
   * System accepts only PDF, JPG, and PNG files and rejects other file types and files that are too large, with an error message.
@@ -144,6 +155,7 @@
 
 * **Priority:** 13 | **Points:** 3 | **Sprint:** 2 | **Role:** Attendee | **Owner:** Varsha Goalla
 * **User Story:** As an attendee, I want to cancel an individual confirmed ticket before the event starts so that I can release my seat and receive a refund if I paid for it.
+* **Issue:** [#68](https://github.com/DarshTulsiyan/bookmyevent/issues/68)
 * **Acceptance Criteria:**
   * A Cancel button appears on each individual ticket in My Tickets when the event is in the future, the ticket has not been checked in, and the booking is confirmed.
   * Paid tickets trigger a partial Stripe refund before any seat is released. If the refund fails, the cancellation is aborted and the seat is not lost.
