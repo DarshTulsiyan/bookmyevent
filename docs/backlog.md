@@ -2,7 +2,19 @@
 
 This backlog is built from [user_stories.md](user_stories.md) and the team's [GitHub issues](https://github.com/DarshTulsiyan/bookmyevent/issues).
 
-**Status key:** ✅ Done · 🟡 In Progress · ⬜ To Do
+## Product Goal
+
+Enable organizers to publish reviewed events and attendees to discover events, book within capacity, pay safely in a sandbox, and manage tickets through cancellation or check-in.
+
+## How we maintain this backlog
+
+The tables below are the final scope snapshot, ordered within each sprint by delivery dependency. They are not evidence of the original selection date. The story IDs, owners, and estimates match [user_stories.md](user_stories.md). Lower-level tasks are in [sprint_backlogs.md](sprint_backlogs.md).
+
+GitHub issues linked from each user story provide item-level tracking. **GitHub Project board URL: not recorded in this repository; the team must add the actual link.** At planning, select stories and record any scope/estimate changes. At review, record stakeholder feedback and reorder or add work. During Daily Scrum, update task status and the next day's plan. Keep the [daily chart data](burndown.md) consistent with the tracker.
+
+**Status key:** ✅ Implemented · 🟡 In Progress · ⬜ To Do. Existing “Done” labels below describe recorded implementation status, not verified satisfaction of every quality and deployment gate. Acceptance evidence is tracked separately in [increments.md](increments.md).
+
+**Scope:** Sprint 1 = 30 points; Sprint 2 = 30 points; total = 60 points. US-19 is admin access requests (2 points), and US-20 is sudo workspace access (3 points). The old duplicate dashboard entry has been removed.
 
 ---
 
@@ -36,14 +48,14 @@ This backlog is built from [user_stories.md](user_stories.md) and the team's [Gi
 
 #### US-01: User Sign Up, Log In, and Log Out ✅
 *5 pts — Darsh Tulsiyan*
-- [x] Sign up with valid details and role selection (Attendee, Organizer, Admin).
+- [x] Sign up with valid details and role selection (Attendee or Organizer); admin access requires review.
 - [x] Log in with valid credentials and access role-appropriate features.
 - [x] Log out securely to end the session.
 
 #### US-02: Organizer Creates an Event ✅
 *5 pts — Tanvi Patel*
 - [x] Organizer enters title, description, venue, date, and total capacity.
-- [x] System assigns a unique Event ID and sets status to pending approval.
+- [x] System assigns a unique Event ID and creates a draft; venue-proof submission moves it to pending approval.
 
 #### US-03: Organizer Defines Ticket Tiers with Capacity ✅
 *5 pts — Ankita Dan*
@@ -98,8 +110,8 @@ This backlog is built from [user_stories.md](user_stories.md) and the team's [Gi
 | US-15 | Stripe Sandbox Payment for Ticket Bookings | Bhagavatiraj Yadav | 3 | ✅ Done |
 | US-09 | Organizer Dashboard | Ankita Dan | 3 | ✅ Done |
 | US-17 | Attendee Cancels a Pending Checkout | Ankita Dan | 2 | ✅ Done |
-| US-19 | Role-Aware Admin Dashboard and Event Review (Sprint 2 extension) | Yash Jugade | 3 | ✅ Done |
-| US-20 | Sudo Role with Access to All Workspaces | Yash Jugade | 2 | ✅ Done |
+| US-19 | Admin Access Request and Promotion | Yash Jugade | 2 | ✅ Done |
+| US-20 | Sudo Role with Access to All Workspaces | Yash Jugade | 3 | ✅ Done |
 | US-11 | Waitlist for Sold-Out Tiers | Varsha Goalla | 2 | ✅ Done |
 | US-13 | Attendee Cancels a Confirmed Ticket | Varsha Goalla | 3 | ✅ Done |
 | US-12 | Organizer Uploads Venue Booking Proof for Admin Review | Darsh Tulsiyan | 2 | ✅ Done |
@@ -131,6 +143,7 @@ This backlog is built from [user_stories.md](user_stories.md) and the team's [Gi
 - [x] Accepts zero (free) or positive amounts with up to two decimal places.
 - [x] Invalid prices show inline validation errors.
 - [x] Event details page displays each tier's price and currency.
+- [x] Reviewed tiers are locked; eligible events must be withdrawn to draft and resubmitted for approval after editing.
 
 #### US-15: Stripe Sandbox Payment for Ticket Bookings ✅
 *3 pts — Bhagavatiraj Yadav*
@@ -157,18 +170,16 @@ This backlog is built from [user_stories.md](user_stories.md) and the team's [Gi
 - [x] If Stripe expiration fails, booking stays pending and an error is shown.
 - [x] Only the booking owner can cancel their pending checkout.
 
-#### US-19: Role-Aware Admin Dashboard and Event Review ✅
-*3 pts — Yash Jugade*
-- [x] Dashboard displays total users, total events, total registrations, and counts by event status and user role.
-- [x] Separate pages list pending, published, and rejected events.
-- [x] Admin can approve a pending event, publishing it to the public listing.
-- [x] Admin can reject a pending event with a required reason, keeping it hidden.
-- [x] Users table lists all accounts with their role and status.
-- [x] All admin pages and review actions restricted to authorized admin users.
-- [x] RSpec and Cucumber tests cover admin access and approval/rejection workflows.
+#### US-19: Admin Access Request and Promotion ✅
+*2 pts — Yash Jugade*
+- [x] A visitor can request admin access with name, email, reason, and password.
+- [x] Required fields, email format, duplicate requests, and existing accounts are validated.
+- [x] Only the designated administrator can approve or reject requests.
+- [x] Approval creates an admin account; rejection grants no access.
+- [x] RSpec and Cucumber cover validation, authorization, approval, and rejection.
 
 #### US-20: Sudo Role with Access to All Workspaces ✅
-*2 pts — Yash Jugade*
+*3 pts — Yash Jugade*
 - [x] Sudo user role exists and can be seeded locally via `SUDO_EMAIL` and `SUDO_PASSWORD`.
 - [x] Sudo users see workspace navigation links for Admin, Attendee, and Organizer.
 - [x] Sudo users pass all relevant workspace access guards.

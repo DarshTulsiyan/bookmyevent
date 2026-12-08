@@ -1,14 +1,34 @@
-| Date | Update |
-|---|---|
-| **9 November 2026** | We had the core flows working, including login, event creation, ticket booking, admin approval, and sold-out handling. We also added sudo-role access rules and separate role workspaces. |
-| **11 November 2026** | We added the Render build script and production database configuration. We addressed deployment configuration issues and added admin provisioning and local sudo-account setup. |
-| **13 November 2026** | Deployment configuration and sudo access were the latest completed changes. No further implementation commits were recorded since the previous update. |
-| **16 November 2026** | We added authorization-document uploads for event review and updated the related tests. We also improved the event-management UI and added logging to help investigate upload failures. |
-| **18 November 2026** | Authorization-document submission and the updated UI were in place. Admin-access requests had been introduced, with the public request form and review flow still to be completed. |
-| **20 November 2026** | We added the public admin-access request form so users could request access through the application. |
-| **23 November 2026** | We added designated-admin review of access requests and similar-event recommendations. We also updated Ruby to 4.0.10 and configured combined RSpec and Cucumber coverage reporting. |
-| **25 November 2026** | Event recommendations and coverage reporting were implemented. Our next focus was ticket-tier pricing and the booking payment flow. |
-| **27 November 2026** | We added ticket prices to organizer forms and event pages, with model and request tests. We also expanded admin-access tests and added local sudo credentials. |
-| **30 November 2026** | We integrated price-edit restrictions, event withdrawal and resubmission, and Stripe Sandbox checkout. Paid bookings now reserve seats and receive tickets after verified payment. We also added checkout cancellation, organizer QR check-in, and the initial sales dashboard. |
-| **2 December 2026** | We integrated the organizer sales dashboard and improved ticket QR display. We added ticket cancellation, waitlist handling, and live seat updates, along with supporting tests. |
-| **4 December 2026** | We merged the cancellation and waitlist work and refined the cancelled-ticket views. We fixed timezone handling, expanded test coverage, and configured PostgreSQL-backed broadcasts for the deployed application. |
+# Sprint reviews
+
+A Sprint Review presents the usable Increment to stakeholders, discusses progress toward the Product Goal, and adjusts the Product Backlog. The professor requires at least the TA or instructor to attend. It is the penultimate sprint event, followed by the retrospective.
+
+The earlier dated coding updates have moved to [daily_scrum.md](daily_scrum.md). The summaries below are based on implemented features and PRs; they do not establish that a review meeting occurred.
+
+## Sprint 1 — Core event booking
+
+**Progress toward the Product Goal:** Account access, organizer events and tiers, public browsing, moderation, booking IDs/ticket IDs, and sold-out handling were integrated. See [Sprint 1 increment](increments.md#sprint-1).
+
+**Demonstration sequence:** Organizer creates an event and tiers; admin reviews it; attendee finds it and books; My Tickets shows identifiers. Also demonstrate unauthorized moderation and a full-tier booking failure. Use the actual release being reviewed: venue-proof submission is part of the later workflow.
+
+**Review evidence:** Actual date/time, location, developer attendance, TA/instructor attendee, demo revision/deployment, and notes or communication link are not recorded here and must be supplied from original records.
+
+**Feedback and backlog adjustment:** Later work includes proof uploads, role workspaces, pricing, payment, and operational features. Git history establishes implementation, but does not establish that these were requested in this review. Link the actual feedback before attributing any of these items to stakeholders.
+
+## Sprint 2 — Payment and event operations
+
+**Progress toward the Product Goal:** Venue proof, controlled tier pricing, Stripe Sandbox checkout, reservations, QR check-in, sales reporting, cancellation, waitlist, recommendations, and access-request workflows were integrated. See [Sprint 2 increment](increments.md#sprint-2).
+
+**Demonstration sequence:** Submit proof and approve an event; show reviewed price controls; book a paid tier and confirm through a signed webhook; show tickets and dashboard totals; cancel a ticket and show waitlist promotion; check in a valid QR and reject a duplicate. Demonstrate failed/cancelled checkout and unauthorized access as well.
+
+**Review evidence:** Actual date/time, location, developer attendance, TA/instructor attendee, demo revision/deployment, and original feedback link still need team confirmation. Production payment/webhook configuration should be verified during the demonstration.
+
+## Feedback and decision log
+
+Complete this from actual notes, for each sprint:
+
+| Sprint / review date | Stakeholder and attendance evidence | Feedback / opportunity | Decision and Product Goal impact | Backlog item and priority change | Owner / evidence link |
+|---|---|---|---|---|---|
+| 1 — original record needed | | | | | |
+| 2 — original record needed | | | | | |
+
+If there was no scope change, record the actual decision to retain the backlog and its reason. Do not create feedback or attendance retrospectively. Update [backlog.md](backlog.md) and the tracker after recording real decisions.
