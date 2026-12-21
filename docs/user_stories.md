@@ -269,3 +269,4 @@
   * Organizer event management remains scoped to events owned by the sudo account — sudo does not grant access to other organizers' events.
   * Regular admins, organizers, and attendees cannot access sudo workspace links.
   * RSpec and Cucumber tests cover workspace access and authorization for the sudo role.
+
